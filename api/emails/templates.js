@@ -215,7 +215,7 @@ function escapeHtml(str) {
 }
 
 // ===========================================================================
-// 1. WELCOME EMAIL (Originyx Redesigned Visual Layout)
+// 1. WELCOME EMAIL (Originyx Newsletter & Photography-led Architecture)
 // ===========================================================================
 
 /**
@@ -223,40 +223,24 @@ function escapeHtml(str) {
  * @param {string} opts.name        - User's display name (or empty string)
  * @param {string} opts.email       - User's email address
  * @param {string} opts.provider    - 'email' | 'google' | 'microsoft'
- * @param {boolean} opts.needsVerification - true for email+password accounts awaiting verification
+ * @param {boolean} opts.needsVerification - (kept for signature compatibility, no verification UI)
  * @returns {{ subject: string, html: string, text: string }}
  */
 function welcomeEmail({ name, email, provider = 'email', needsVerification = false }) {
-  const displayName = escapeHtml(name || 'there');
+  const displayName = escapeHtml(name || '');
+  const cleanName = escapeHtml(name || 'there');
   const year = new Date().getFullYear();
 
-  // CTA button configuration based on verification state & provider
-  let ctaText = 'Verify Email Address \u2192';
-  let ctaUrl = 'https://originyx.in/client-portal/';
-  if (!needsVerification) {
-    ctaText = 'Explore Originyx \u2192';
-    ctaUrl = 'https://originyx.in';
-  }
+  const accountUrl = 'https://app.originyx.in';
+  const websiteUrl = 'https://www.originyx.in';
+  const aboutUrl = 'https://www.originyx.in/about/';
+  const supportEmail = 'support@originyx.in';
 
-  // Verification callout box content
-  let calloutIconSvg = `
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
-      <rect width="20" height="16" x="2" y="4" rx="2"/>
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-    </svg>`;
-  let calloutTitle = 'Verify your email address';
-  let calloutSubtext = 'Before accessing your account, please verify your email address to activate your Originyx account.';
-
-  if (!needsVerification) {
-    const providerName = provider === 'google' ? 'Google' : (provider === 'microsoft' ? 'Microsoft' : 'Originyx');
-    calloutIconSvg = `
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-        <polyline points="22 4 12 14.01 9 11.01"/>
-      </svg>`;
-    calloutTitle = `Account ready with ${escapeHtml(providerName)}`;
-    calloutSubtext = `You signed up using your ${escapeHtml(providerName)} account. Your email is already verified and you can explore Originyx directly.`;
-  }
+  // Reliable publicly accessible photographic asset URLs
+  const heroImg = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1120&h=620&q=85';
+  const feat1Img = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=560&h=380&q=85';
+  const feat2Img = 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=560&h=380&q=85';
+  const feat3Img = 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=560&h=380&q=85';
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -277,329 +261,227 @@ function welcomeEmail({ name, email, provider = 'email', needsVerification = fal
   <style>
     @media only screen and (max-width:600px) {
       .email-wrapper { width:100% !important; border-radius:0 !important; }
-      .email-body-inner { padding:24px 20px !important; }
-      .grid-card-cell { display:block !important; width:100% !important; padding:0 0 12px 0 !important; }
-      .banner-stack { display:block !important; width:100% !important; text-align:left !important; }
-      .banner-btn-cell { display:block !important; width:100% !important; padding-top:14px !important; text-align:left !important; }
-      .h1-headline { font-size:26px !important; }
+      .email-body { padding:24px 16px !important; }
+      .col-image { display:block !important; width:100% !important; max-width:100% !important; text-align:center !important; }
+      .col-image img { width:100% !important; max-width:100% !important; height:auto !important; }
+      .col-text { display:block !important; width:100% !important; padding:20px 18px !important; box-sizing:border-box !important; }
+      .hero-h1 { font-size:24px !important; }
     }
   </style>
 </head>
-<body style="margin:0; padding:0; background-color:#f4f7f5; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f4f7f5; min-height:100vh;">
+<body style="margin:0; padding:0; background-color:#f8faf9; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f8faf9; min-height:100vh;">
     <tr>
-      <td align="center" style="padding:40px 16px;">
+      <td align="center" style="padding:36px 12px 48px 12px;">
 
-        <!-- EMAIL CONTAINER -->
-        <table role="presentation" cellpadding="0" cellspacing="0" width="600" class="email-wrapper"
-               style="max-width:600px; width:100%; background-color:#ffffff; border-radius:18px; border:1px solid #e5e7eb; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.04);">
+        <!-- NEWSLETTER CONTAINER -->
+        <table role="presentation" cellpadding="0" cellspacing="0" width="580" class="email-wrapper"
+               style="max-width:580px; width:100%; background-color:#ffffff; border:1px solid #e2ebe5; border-radius:8px; overflow:hidden;">
 
-          <!-- TOP DECORATIVE ACCENT & LOGO -->
+          <!-- HEADER -->
           <tr>
-            <td style="padding:36px 36px 12px 36px; background:linear-gradient(180deg, #f0f7f3 0%, #ffffff 160px); text-align:center;">
-              <!-- LOGO -->
-              <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
-                <tr>
-                  <td align="center" valign="middle">
-                    <img src="https://originyx.in/logo.png" alt="Originyx Icon" width="28" height="28" style="display:inline-block; border:0; vertical-align:middle;" />
-                    <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:16px; font-weight:800; letter-spacing:0.18em; color:#0f172a; vertical-align:middle; margin-left:8px; display:inline-block;">ORIGINYX</span>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- HEADLINE -->
-              <h1 class="h1-headline" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:32px; font-weight:800; color:#111827; letter-spacing:-0.02em; line-height:1.2; margin:28px 0 8px 0; text-align:center;">
-                Welcome to <span style="color:#1b4332;">Originyx.</span>
-              </h1>
-              <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:17px; font-weight:500; color:#374151; margin:0 0 20px 0; text-align:center;">
-                ${name ? `Hi ${displayName}, your account has been created successfully.` : 'Your account has been created successfully.'}
-              </p>
-
-              <!-- INTRO PARAGRAPH -->
-              <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.65; color:#4b5563; margin:0 auto 28px auto; max-width:510px; text-align:center;">
-                Originyx works with businesses to identify operational bottlenecks, design intelligent workflows, and build automation systems that improve how their operations function.
-              </p>
+            <td align="center" style="padding:40px 24px 24px 24px; background-color:#ffffff; text-align:center;">
+              <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block;">
+                <img src="https://originyx.in/logo.png"
+                     alt="Originyx"
+                     width="44"
+                     height="45"
+                     style="display:block; margin:0 auto; width:44px; height:45px; border:0; outline:none;" />
+              </a>
             </td>
           </tr>
 
-          <!-- BODY INNER -->
+          <!-- HERO SECTION -->
           <tr>
-            <td class="email-body-inner" style="padding:0 36px 36px 36px;">
+            <td class="email-body" style="padding:0 36px 36px 36px; background-color:#ffffff; text-align:center;">
+              ${displayName ? `<p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12px; font-weight:600; color:#2d5a43; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 10px 0; text-align:center;">Hello, ${displayName}</p>` : ''}
+              <h1 class="hero-h1" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:28px; font-weight:600; color:#0f1b29; letter-spacing:-0.02em; line-height:1.25; margin:0 0 14px 0; text-align:center;">
+                Welcome to Originyx
+              </h1>
+              <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:400; color:#536479; line-height:1.6; margin:0 auto 28px auto; max-width:470px; text-align:center;">
+                A platform to turn operational challenges into intelligent, scalable systems for your business.
+              </p>
 
-              <!-- VERIFY EMAIL ADDRESS CALLOUT BOX -->
-              <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
-                     style="margin:0 0 24px 0; background-color:#fff7ed; border:1px solid #ffedd5; border-radius:14px;">
+              <!-- HERO PRIMARY BUTTON -->
+              <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 36px auto;">
                 <tr>
-                  <td style="padding:16px 20px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                      <tr>
-                        <!-- Icon box -->
-                        <td width="48" valign="middle" style="padding-right:16px;">
-                          <div style="width:44px; height:44px; background-color:#ffedd5; border-radius:10px; text-align:center; line-height:44px;">
-                            ${calloutIconSvg}
-                          </div>
-                        </td>
-                        <!-- Vertical divider line -->
-                        <td width="1" style="background-color:#fed7aa; font-size:1px; line-height:1px;">&nbsp;</td>
-                        <!-- Text description -->
-                        <td style="padding-left:16px;" valign="middle">
-                          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:700; color:#111827; margin:0 0 3px 0;">
-                            ${calloutTitle}
-                          </p>
-                          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13px; color:#6b7280; line-height:1.45; margin:0;">
-                            ${calloutSubtext}
-                          </p>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- PRIMARY ORANGE PILL BUTTON -->
-              <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:20px auto 36px auto;">
-                <tr>
-                  <td align="center" style="border-radius:9999px; background-color:#eb5e1e;">
-                    <a href="${ctaUrl}"
+                  <td align="center" style="border-radius:4px; background-color:#244235;">
+                    <a href="${accountUrl}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       style="display:inline-block; padding:14px 38px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:15px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:9999px; background-color:#eb5e1e; letter-spacing:0.01em;">
-                      ${ctaText}
+                       style="display:inline-block; padding:13px 30px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; font-weight:500; color:#ffffff; text-decoration:none; border-radius:4px; background-color:#244235; letter-spacing:0.02em;">
+                      Explore Your Account &rarr;
                     </a>
                   </td>
                 </tr>
               </table>
 
-              <!-- SECTION DIVIDER & TITLE: WHAT YOU CAN EXPLORE WITH ORIGINYX -->
-              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:8px 0 24px 0;">
+              <!-- ARCHITECTURAL PHOTOGRAPH -->
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0;">
                 <tr>
-                  <td width="15%" style="border-bottom:1px solid #e5e7eb; font-size:1px; line-height:1px;">&nbsp;</td>
-                  <td align="center" style="padding:0 12px; white-space:nowrap;">
-                    <h2 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:18px; font-weight:800; color:#1b4332; margin:0; letter-spacing:-0.01em;">
-                      What you can explore with Originyx
-                    </h2>
-                  </td>
-                  <td width="15%" style="border-bottom:1px solid #e5e7eb; font-size:1px; line-height:1px;">&nbsp;</td>
-                </tr>
-              </table>
-
-              <!-- 2x2 CARDS GRID -->
-              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px 0;">
-                <!-- ROW 1 -->
-                <tr>
-                  <!-- CARD 1: INTELLIGENT AUTOMATION -->
-                  <td class="grid-card-cell" width="50%" valign="top" style="padding:0 6px 12px 0;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
-                           style="background-color:#ffffff; border:1px solid #e5e7eb; border-radius:12px; height:100%;">
-                      <tr>
-                        <td style="padding:16px 18px;" valign="top">
-                          <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                            <tr>
-                              <td width="42" valign="top">
-                                <div style="width:38px; height:38px; background-color:#ecfdf5; border-radius:8px; text-align:center; line-height:38px;">
-                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
-                                    <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
-                                    <path d="m22 12.5-8.58 3.91a2 2 0 0 1-1.66 0L2 12.5"/>
-                                    <path d="m22 17.5-8.58 3.91a2 2 0 0 1-1.66 0L2 17.5"/>
-                                  </svg>
-                                </div>
-                              </td>
-                              <td valign="top" style="padding-left:12px;">
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:700; color:#111827; margin:0 0 4px 0;">
-                                  Intelligent Automation
-                                </p>
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:#4b5563; line-height:1.45; margin:0;">
-                                  Explore workflow automation systems designed to reduce repetitive operational work and improve execution.
-                                </p>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-
-                  <!-- CARD 2: BUSINESS SYSTEMS -->
-                  <td class="grid-card-cell" width="50%" valign="top" style="padding:0 0 12px 6px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
-                           style="background-color:#ffffff; border:1px solid #e5e7eb; border-radius:12px; height:100%;">
-                      <tr>
-                        <td style="padding:16px 18px;" valign="top">
-                          <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                            <tr>
-                              <td width="42" valign="top">
-                                <div style="width:38px; height:38px; background-color:#ecfdf5; border-radius:8px; text-align:center; line-height:38px;">
-                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
-                                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                  </svg>
-                                </div>
-                              </td>
-                              <td valign="top" style="padding-left:12px;">
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:700; color:#111827; margin:0 0 4px 0;">
-                                  Business Systems
-                                </p>
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:#4b5563; line-height:1.45; margin:0;">
-                                  Discover solutions built around operational requirements, process efficiency, and business workflows.
-                                </p>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-
-                <!-- ROW 2 -->
-                <tr>
-                  <!-- CARD 3: PROJECT CONSULTATION -->
-                  <td class="grid-card-cell" width="50%" valign="top" style="padding:0 6px 0 0;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
-                           style="background-color:#ffffff; border:1px solid #e5e7eb; border-radius:12px; height:100%;">
-                      <tr>
-                        <td style="padding:16px 18px;" valign="top">
-                          <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                            <tr>
-                              <td width="42" valign="top">
-                                <div style="width:38px; height:38px; background-color:#ecfdf5; border-radius:8px; text-align:center; line-height:38px;">
-                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
-                                    <path d="M18 20V10"/>
-                                    <path d="M12 20V4"/>
-                                    <path d="M6 20v-6"/>
-                                  </svg>
-                                </div>
-                              </td>
-                              <td valign="top" style="padding-left:12px;">
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:700; color:#111827; margin:0 0 4px 0;">
-                                  Project Consultation
-                                </p>
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:#4b5563; line-height:1.45; margin:0;">
-                                  Share your operational challenges, workflow requirements, and expected outcomes for architectural review.
-                                </p>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-
-                  <!-- CARD 4: CLIENT PORTAL -->
-                  <td class="grid-card-cell" width="50%" valign="top" style="padding:0 0 0 6px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
-                           style="background-color:#ffffff; border:1px solid #e5e7eb; border-radius:12px; height:100%;">
-                      <tr>
-                        <td style="padding:16px 18px;" valign="top">
-                          <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                            <tr>
-                              <td width="42" valign="top">
-                                <div style="width:38px; height:38px; background-color:#ecfdf5; border-radius:8px; text-align:center; line-height:38px;">
-                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
-                                    <rect width="20" height="14" x="2" y="3" rx="2"/>
-                                    <line x1="8" x2="16" y1="21" y2="21"/>
-                                    <line x1="12" x2="12" y1="17" y2="21"/>
-                                  </svg>
-                                </div>
-                              </td>
-                              <td valign="top" style="padding-left:12px;">
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:700; color:#111827; margin:0 0 4px 0;">
-                                  Client Portal
-                                </p>
-                                <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:#4b5563; line-height:1.45; margin:0;">
-                                  Access your projects, track deliverables, and manage your engagement with Originyx.
-                                </p>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
+                  <td align="center" style="padding:0; line-height:0;">
+                    <img src="${heroImg}"
+                         alt="Modern architecture representing structural systems and business scale"
+                         width="508"
+                         style="width:100%; max-width:508px; height:auto; display:block; border-radius:6px; border:0;" />
                   </td>
                 </tr>
               </table>
 
-              <!-- BOTTOM BANNER: BUILD SYSTEMS AROUND YOUR OPERATIONS -->
+            </td>
+          </tr>
+
+          <!-- FEATURE SECTION -->
+          <tr>
+            <td class="email-body" style="padding:0 36px 36px 36px; background-color:#ffffff;">
+
+              <!-- SECTION HEADING -->
+              <h2 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:21px; font-weight:600; color:#0f1b29; margin:12px 0 28px 0; text-align:center; letter-spacing:-0.01em;">
+                What you can do with Originyx
+              </h2>
+
+              <!-- 01. INTELLIGENT AUTOMATION (IMAGE LEFT, TEXT RIGHT) -->
               <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
-                     style="background-color:#163627; background-image:linear-gradient(135deg, #163627 0%, #1b4332 100%); border-radius:14px; overflow:hidden;">
+                     style="margin:0 0 20px 0; background-color:#f4f8f5; border-radius:8px; border:1px solid #e2ebe5; overflow:hidden;">
                 <tr>
-                  <td style="padding:22px 24px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                      <tr>
-                        <!-- Left: Title & Subtitle with orange accent -->
-                        <td class="banner-stack" valign="middle">
-                          <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr>
-                              <td width="4" style="background-color:#ea580c; border-radius:2px; font-size:1px; line-height:1px;">&nbsp;</td>
-                              <td style="padding-left:10px;">
-                                <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:17px; font-weight:700; color:#ffffff; line-height:1.2;">
-                                  Build systems around your operations.
-                                </span>
-                              </td>
-                            </tr>
-                          </table>
-                          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:rgba(255,255,255,0.85); line-height:1.45; margin:8px 0 0 0;">
-                            From identifying workflow inefficiencies to implementing intelligent automation, Originyx focuses on building systems that address real operational requirements.
-                          </p>
-                        </td>
+                  <td class="col-image" width="220" valign="middle" style="padding:0; width:220px; line-height:0;">
+                    <img src="${feat1Img}"
+                         alt="Laptop displaying workflow automation interface"
+                         width="220"
+                         height="150"
+                         style="width:100%; max-width:220px; height:auto; display:block; border:0;" />
+                  </td>
+                  <td class="col-text" valign="middle" style="padding:22px 24px;">
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; font-weight:600; letter-spacing:0.1em; color:#2d5a43; margin:0 0 4px 0; text-transform:uppercase;">
+                      01
+                    </p>
+                    <h3 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:16px; font-weight:600; color:#0f1b29; margin:0 0 8px 0; line-height:1.3;">
+                      Intelligent Automation
+                    </h3>
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13.5px; font-weight:400; color:#536479; line-height:1.55; margin:0;">
+                      Build workflow automation systems to reduce repetitive work and improve execution.
+                    </p>
+                  </td>
+                </tr>
+              </table>
 
-                        <!-- Right: White Pill Button -->
-                        <td class="banner-btn-cell" width="160" align="right" valign="middle" style="padding-left:16px;">
-                          <table role="presentation" cellpadding="0" cellspacing="0" align="right">
-                            <tr>
-                              <td align="center" style="border-radius:9999px; background-color:#ffffff;">
-                                <a href="https://originyx.in"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   style="display:inline-block; padding:10px 22px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13px; font-weight:700; color:#111827; text-decoration:none; border-radius:9999px; background-color:#ffffff; white-space:nowrap;">
-                                  Explore Originyx &rarr;
-                                </a>
-                              </td>
-                            </tr>
-                          </table>
+              <!-- 02. BUSINESS SYSTEMS (TEXT LEFT, IMAGE RIGHT) -->
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+                     style="margin:0 0 20px 0; background-color:#f4f8f5; border-radius:8px; border:1px solid #e2ebe5; overflow:hidden;">
+                <tr>
+                  <td class="col-text" valign="middle" style="padding:22px 24px;">
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; font-weight:600; letter-spacing:0.1em; color:#2d5a43; margin:0 0 4px 0; text-transform:uppercase;">
+                      02
+                    </p>
+                    <h3 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:16px; font-weight:600; color:#0f1b29; margin:0 0 8px 0; line-height:1.3;">
+                      Business Systems
+                    </h3>
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13.5px; font-weight:400; color:#536479; line-height:1.55; margin:0;">
+                      Implement solutions around operational requirements, process efficiency, and business workflows.
+                    </p>
+                  </td>
+                  <td class="col-image" width="220" valign="middle" style="padding:0; width:220px; line-height:0;">
+                    <img src="${feat2Img}"
+                         alt="Modern professional office and meeting room"
+                         width="220"
+                         height="150"
+                         style="width:100%; max-width:220px; height:auto; display:block; border:0;" />
+                  </td>
+                </tr>
+              </table>
+
+              <!-- 03. PROJECT CONSULTATION (IMAGE LEFT, TEXT RIGHT) -->
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+                     style="margin:0; background-color:#f4f8f5; border-radius:8px; border:1px solid #e2ebe5; overflow:hidden;">
+                <tr>
+                  <td class="col-image" width="220" valign="middle" style="padding:0; width:220px; line-height:0;">
+                    <img src="${feat3Img}"
+                         alt="Professional reviewing business architecture and project consultation"
+                         width="220"
+                         height="150"
+                         style="width:100%; max-width:220px; height:auto; display:block; border:0;" />
+                  </td>
+                  <td class="col-text" valign="middle" style="padding:22px 24px;">
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; font-weight:600; letter-spacing:0.1em; color:#2d5a43; margin:0 0 4px 0; text-transform:uppercase;">
+                      03
+                    </p>
+                    <h3 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:16px; font-weight:600; color:#0f1b29; margin:0 0 8px 0; line-height:1.3;">
+                      Project Consultation
+                    </h3>
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13.5px; font-weight:400; color:#536479; line-height:1.55; margin:0;">
+                      Share your operational challenges, workflow requirements, and expected outcomes for architectural review.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- CLOSING SECTION -->
+          <tr>
+            <td class="email-body" style="padding:0 36px 36px 36px; background-color:#ffffff;">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+                     style="background-color:#f4f8f5; border-radius:8px; border:1px solid #e2ebe5; text-align:center;">
+                <tr>
+                  <td align="center" style="padding:32px 24px;">
+                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14.5px; font-weight:400; color:#475569; line-height:1.6; margin:0 auto 24px auto; max-width:440px; text-align:center;">
+                      We're glad to have you with us. Explore the platform, resources, and engagement channels to get started.
+                    </p>
+                    <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
+                      <tr>
+                        <td align="center" style="border-radius:4px; background-color:#244235;">
+                          <a href="${websiteUrl}"
+                             target="_blank"
+                             rel="noopener noreferrer"
+                             style="display:inline-block; padding:12px 28px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; font-weight:500; color:#ffffff; text-decoration:none; border-radius:4px; background-color:#244235; letter-spacing:0.02em;">
+                            Explore Originyx &rarr;
+                          </a>
                         </td>
                       </tr>
                     </table>
                   </td>
                 </tr>
               </table>
+            </td>
+          </tr>
 
-              <!-- FOOTER SECTION -->
-              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-top:1px solid #e5e7eb; margin-top:32px;">
+          <!-- FOOTER -->
+          <tr>
+            <td style="padding:32px 24px 36px 24px; background-color:#ffffff; border-top:1px solid #e2ebe5; text-align:center;">
+              <!-- Centered logo maintaining exact proportions -->
+              <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 14px auto;">
                 <tr>
-                  <td align="center" style="padding-top:24px; text-align:center;">
-                    <!-- Footer Logo -->
-                    <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 8px auto;">
-                      <tr>
-                        <td align="center" valign="middle">
-                          <img src="https://originyx.in/logo.png" alt="Originyx" width="20" height="20" style="display:inline-block; border:0; vertical-align:middle;" />
-                          <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13px; font-weight:800; letter-spacing:0.15em; color:#0f172a; vertical-align:middle; margin-left:6px; display:inline-block;">ORIGINYX</span>
-                        </td>
-                      </tr>
-                    </table>
-
-                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12px; color:#6b7280; margin:0 0 10px 0; line-height:1.5;">
-                      AI Workflow Automation &amp; Business Systems Architecture
-                    </p>
-
-                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; color:#6b7280; margin:0 0 14px 0; line-height:1.5;">
-                      <a href="https://originyx.in" style="color:#059669; text-decoration:none;">originyx.in</a>
-                      &nbsp;&middot;&nbsp;
-                      <a href="https://originyx.in/privacy-policy/" style="color:#059669; text-decoration:none;">Privacy Policy</a>
-                      &nbsp;&middot;&nbsp;
-                      <a href="https://originyx.in/terms-and-conditions/" style="color:#059669; text-decoration:none;">Terms</a>
-                    </p>
-
-                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; color:#9ca3af; margin:0 0 4px 0; line-height:1.5;">
-                      If you did not create this account, you can safely ignore this email.
-                    </p>
-                    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; color:#9ca3af; margin:0; line-height:1.5;">
-                      This is an automated account notification. Please do not reply directly to this email.
-                    </p>
+                  <td align="center">
+                    <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block;">
+                      <img src="https://originyx.in/logo.png"
+                           alt="Originyx"
+                           width="38"
+                           height="39"
+                           style="display:block; margin:0 auto; width:38px; height:39px; border:0; outline:none;" />
+                    </a>
                   </td>
                 </tr>
               </table>
 
+              <!-- Brand description -->
+              <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12px; font-weight:500; color:#536479; margin:0 0 12px 0; line-height:1.5;">
+                AI Workflow Automation &amp; Business Systems Architecture
+              </p>
+
+              <!-- Footer navigation links -->
+              <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12px; margin:0 0 16px 0; line-height:1.5;">
+                <a href="${aboutUrl}" style="color:#2d5a43; text-decoration:none; font-weight:500;">About</a>
+                <span style="color:#cbd5e1; margin:0 8px;">&middot;</span>
+                <a href="mailto:${supportEmail}" style="color:#2d5a43; text-decoration:none; font-weight:500;">Support</a>
+                <span style="color:#cbd5e1; margin:0 8px;">&middot;</span>
+                <a href="${websiteUrl}" style="color:#2d5a43; text-decoration:none; font-weight:500;">Visit Website</a>
+              </p>
+
+              <!-- Automated notification disclaimer -->
+              <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; color:#94a3b8; margin:0; line-height:1.5;">
+                This is an automated account notification from Originyx. Please do not reply directly to this email.
+              </p>
             </td>
           </tr>
 
@@ -611,29 +493,36 @@ function welcomeEmail({ name, email, provider = 'email', needsVerification = fal
 </body>
 </html>`;
 
-  const text = `Hi ${name || 'there'},
+  const text = `Hi ${cleanName},
 
-Welcome to Originyx.
-Your account has been created successfully.
+Welcome to Originyx
+A platform to turn operational challenges into intelligent, scalable systems for your business.
 
-Originyx works with businesses to identify operational bottlenecks, design intelligent workflows, and build automation systems that improve how their operations function.
+Explore Your Account: ${accountUrl}
 
-${needsVerification ? '[Verify your email address]\nBefore accessing your account, please verify your email address to activate your Originyx account.\nVerify Email Address: https://originyx.in/client-portal/\n\n' : ''}${provider !== 'email' ? `You signed up using your ${provider === 'google' ? 'Google' : 'Microsoft'} account. Your email is already verified.\n\n` : ''}What you can explore with Originyx:
-• Intelligent Automation — Explore workflow automation systems designed to reduce repetitive operational work and improve execution.
-• Business Systems — Discover solutions built around operational requirements, process efficiency, and business workflows.
-• Project Consultation — Share your operational challenges, workflow requirements, and expected outcomes for architectural review.
-• Client Portal — Access your projects, track deliverables, and manage your engagement with Originyx.
+What you can do with Originyx:
 
-Build systems around your operations.
-From identifying workflow inefficiencies to implementing intelligent automation, Originyx focuses on building systems that address real operational requirements.
-Explore Originyx: https://originyx.in
+01. Intelligent Automation
+Build workflow automation systems to reduce repetitive work and improve execution.
+
+02. Business Systems
+Implement solutions around operational requirements, process efficiency, and business workflows.
+
+03. Project Consultation
+Share your operational challenges, workflow requirements, and expected outcomes for architectural review.
+
+We're glad to have you with us. Explore the platform, resources, and engagement channels to get started.
+
+Explore Originyx: ${websiteUrl}
 
 —
 ORIGINYX
 AI Workflow Automation & Business Systems Architecture
-https://originyx.in • Privacy: https://originyx.in/privacy-policy/ • Terms: https://originyx.in/terms-and-conditions/
-If you did not create this account, you can safely ignore this email.
-This is an automated account notification. Please do not reply directly to this email.`;
+About: ${aboutUrl}
+Support: ${supportEmail}
+Visit Website: ${websiteUrl}
+
+This is an automated account notification from Originyx. Please do not reply directly to this email.`;
 
   return {
     subject: 'Welcome to Originyx | Your Account Is Ready',

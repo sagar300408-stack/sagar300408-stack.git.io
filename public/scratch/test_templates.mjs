@@ -28,17 +28,25 @@ assert('correct subject', w1.subject === 'Welcome to Originyx | Your Account Is 
 assert('html is string', typeof w1.html === 'string');
 assert('text is string', typeof w1.text === 'string');
 assert('html > 1000 chars', w1.html.length > 1000);
-assert('verification note present', w1.html.includes('Verify your email address'));
+assert('no verification button or instruction', !w1.html.includes('Verify Email') && !w1.html.includes('Verify Account'));
 assert('no raw name injection in html', !w1.html.includes('<script>'));
-assert('explore CTA present', w1.html.includes('Explore Originyx'));
-assert('CTA points to originyx.in', w1.html.includes('https://originyx.in'));
-assert('footer present', w1.html.includes('originyx.in/privacy-policy'));
+assert('explore account CTA present', w1.html.includes('Explore Your Account'));
+assert('explore originyx CTA present', w1.html.includes('Explore Originyx'));
+assert('Account destination is app.originyx.in', w1.html.includes('https://app.originyx.in'));
+assert('About link in footer', w1.html.includes('https://www.originyx.in/about/'));
+assert('Support mailto in footer', w1.html.includes('mailto:support@originyx.in'));
+assert('Visit website in footer', w1.html.includes('https://www.originyx.in'));
+assert('Intelligent Automation feature present', w1.html.includes('Intelligent Automation'));
+assert('Business Systems feature present', w1.html.includes('Business Systems'));
+assert('Project Consultation feature present', w1.html.includes('Project Consultation'));
+assert('Header has exact logo.png', w1.html.includes('https://originyx.in/logo.png'));
+assert('Preserves logo proportions in header', w1.html.includes('width="44"') && w1.html.includes('height="45"'));
+assert('Preserves logo proportions in footer', w1.html.includes('width="38"') && w1.html.includes('height="39"'));
 assert('plain text has name', w1.text.includes('John'));
-assert('plain text has explore link', w1.text.includes('https://originyx.in'));
+assert('plain text has explore link', w1.text.includes('https://www.originyx.in'));
 
 const w2 = welcomeEmail({ name: '', email: 'anon@example.com', provider: 'google', needsVerification: false });
-assert('google provider note present', w2.html.includes('Google'));
-assert('no verification note when not needed', !w2.html.includes('Verify your email address'));
+assert('no verification button when not needed', !w2.html.includes('Verify Email') && !w2.html.includes('Verify Account'));
 assert('fallback greeting when name empty', w2.text.includes('there'));
 
 // XSS in name
