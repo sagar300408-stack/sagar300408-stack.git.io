@@ -23,7 +23,18 @@ const checks = [
   { name: 'Footer Visit Website: https://www.originyx.in', pass: html.includes('https://www.originyx.in') },
   { name: 'Brand description present', pass: html.includes('AI Workflow Automation &amp; Business Systems Architecture') },
   { name: 'Disclaimer present', pass: html.includes('This is an automated account notification from Originyx. Please do not reply directly to this email.') },
-  { name: 'NO verification button', pass: !html.includes('Verify Email') && !html.includes('Verify Account') && !html.includes('verify your email') }
+  { name: 'NO verification button', pass: !html.includes('Verify Email') && !html.includes('Verify Account') && !html.includes('verify your email') },
+  // Light Mode Enforcement Requirements
+  { name: 'Meta color-scheme: light', pass: html.includes('<meta name="color-scheme" content="light">') },
+  { name: 'Meta supported-color-schemes: light', pass: html.includes('<meta name="supported-color-schemes" content="light">') },
+  { name: 'CSS :root color-scheme light only', pass: html.includes('color-scheme: light only;') && html.includes('supported-color-schemes: light;') },
+  { name: 'CSS html/body/wrapper/container #ffffff', pass: html.includes('.email-wrapper,') && html.includes('.email-container') && html.includes('background-color: #ffffff !important;') },
+  { name: 'CSS .email-section #ffffff', pass: html.includes('.email-section {') && html.includes('background-color: #ffffff !important;') },
+  { name: 'CSS .email-footer #f0f7f4', pass: html.includes('.email-footer {') && html.includes('background-color: #f0f7f4 !important;') },
+  { name: 'Explicit bgcolor attributes on sections & body', pass: html.includes('bgcolor="#ffffff"') && html.includes('bgcolor="#f0f7f4"') && html.includes('bgcolor="#244235"') },
+  { name: 'Dark navy typography #172536', pass: html.includes('#172536') },
+  { name: 'Outlook dark mode overrides [data-ogsc] / [data-ogsb]', pass: html.includes('[data-ogsc]') && html.includes('[data-ogsb]') },
+  { name: 'Apple Mail prefers-color-scheme light-lock', pass: html.includes('@media (prefers-color-scheme: dark)') }
 ];
 
 let allPassed = true;
@@ -32,4 +43,4 @@ for (const c of checks) {
   if (!c.pass) allPassed = false;
 }
 if (!allPassed) process.exit(1);
-console.log('\nAll 21 visual and functional contract requirements verified successfully.');
+console.log('\nAll 31 visual, functional, and light-mode enforcement contract requirements verified successfully.');
