@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   Users, TrendingUp, Target, Package, Layers,
   CheckSquare, ArrowRight, Plus, AlertCircle,
-  FileText, BarChart2, Clock,
+  FileText, BarChart2, Clock, Zap,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { getOCEClient } from '../lib/sdk';
@@ -332,6 +332,7 @@ export default function Overview() {
               <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Quick Actions</h3>
               <div className="space-y-2">
                 {[
+                  { label: 'Quick Lead', to: '/quick-lead', icon: Zap },
                   { label: 'Add Lead', to: '/leads?new=1', icon: Users },
                   { label: 'New Opportunity', to: '/opportunities?new=1', icon: TrendingUp },
                   { label: 'Create Task', to: '/my-work?new=1', icon: CheckSquare },

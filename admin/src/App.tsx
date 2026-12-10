@@ -15,6 +15,7 @@ import './App.css';
 import Overview from './pages/Overview';
 import MyWork from './pages/MyWork';
 import Leads from './pages/Leads';
+import QuickLead from './pages/QuickLead';
 import Customers from './pages/Customers';
 import Opportunities from './pages/Opportunities';
 import Products from './pages/Products';
@@ -143,6 +144,7 @@ export default function App() {
 
             {/* --- Business --- */}
             <Route path="/leads" element={<Protected><Leads /></Protected>} />
+            <Route path="/quick-lead" element={<ProtectedFullScreen><QuickLead /></ProtectedFullScreen>} />
             <Route path="/prospects" element={<Protected><ComingSoonPage title="Prospects" description="Account-based prospecting and enrichment coming soon." /></Protected>} />
             <Route path="/customers" element={<Protected><Customers /></Protected>} />
             <Route path="/opportunities" element={<Protected><Opportunities /></Protected>} />

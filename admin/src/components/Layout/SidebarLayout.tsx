@@ -11,7 +11,7 @@ import {
   Building2, UserCheck, Truck, Plug, Settings,
   ShieldCheck, Lock, Eye, Terminal,
   LogOut, ChevronDown, Search, Bell, Menu, X,
-  ImageIcon, ChevronRight, Compass,
+  ImageIcon, ChevronRight, Compass, Zap,
 } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
 import { getOCEClient } from '../../lib/sdk';
@@ -49,6 +49,7 @@ const NAV_GROUPS: NavGroup[] = [
     icon: TrendingUp,
     items: [
       { name: 'Leads', path: '/leads', icon: Users },
+      { name: 'Quick Lead', path: '/quick-lead', icon: Zap },
       { name: 'Prospects', path: '/prospects', icon: Target },
       { name: 'Customers', path: '/customers', icon: Building2 },
       { name: 'Opportunities', path: '/opportunities', icon: TrendingUp },
@@ -130,7 +131,7 @@ const BUILT_PATHS = new Set([
   '/growth/content/library', '/growth/content/ideas', '/growth/content/blog',
   '/growth/content/social', '/growth/content/newsletters', '/growth/content/calendar',
   '/growth/content/approvals', '/content', '/insights', '/media', '/settings',
-  '/leads', '/customers', '/opportunities', '/products', '/subscriptions',
+  '/leads', '/quick-lead', '/customers', '/opportunities', '/products', '/subscriptions',
   '/projects', '/tasks', '/my-work',
 ]);
 

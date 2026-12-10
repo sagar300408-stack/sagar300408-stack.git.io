@@ -1,53 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Plus, Search, Filter, X, Edit2, Trash2,
-  AlertCircle, Users, Phone, Mail, Building2
+  AlertCircle, Users, Phone, Mail, Building2, Zap
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
-import { getOCEClient } from '../lib/sdk';
 import { classifyDbError } from '../lib/dbErrors';
-
-type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Disqualified' | 'Converted';
-type LeadSource = 'Website' | 'LinkedIn' | 'Referral' | 'Cold Outreach' | 'Event' | 'Inbound' | 'Other';
-
-interface Lead {
-  id: string;
-  name: string;
-  company?: string;
-  email?: string;
-  phone?: string;
-  source: LeadSource;
-  status: LeadStatus;
-  notes?: string;
-  next_action?: string;
-  created_at: string;
-  updated_at: string;
-}
-
-const STATUS_CONFIG: Record<LeadStatus, { color: string; bg: string }> = {
-  New:          { color: 'text-blue-700',   bg: 'bg-blue-50 border-blue-200' },
-  Contacted:    { color: 'text-purple-700', bg: 'bg-purple-50 border-purple-200' },
-  Qualified:    { color: 'text-green-700',  bg: 'bg-green-50 border-green-200' },
-  Disqualified: { color: 'text-gray-500',   bg: 'bg-gray-50 border-gray-200' },
-  Converted:    { color: 'text-[#244235]',  bg: 'bg-emerald-50 border-emerald-200' },
-};
-
-const SOURCES: LeadSource[] = ['Website', 'LinkedIn', 'Referral', 'Cold Outreach', 'Event', 'Inbound', 'Other'];
-const STATUSES: LeadStatus[] = ['New', 'Contacted', 'Qualified', 'Disqualified', 'Converted'];
-
-interface FormData {
-  name: string; company: string; email: string; phone: string;
-  source: LeadSource; status: LeadStatus; notes: string; next_action: string;
-}
-const EMPTY: FormData = {
-  name: '', company: '', email: '', phone: '',
-  source: 'Other', status: 'New', notes: '', next_action: '',
-};
+import {
+  LEAD_SOURCES,
+  LEAD_STATUSES,
+  EMPTY_LEAD_FORM,
+  LEAD_STATUS_CONFIG,
+  listLeads,
+  createLead,
+  updateLead,
+  deleteLead,
+} from '../lib/leads';
+import type { Lead, LeadFormData, LeadSource, LeadStatus } from '../lib/leads';
 
 export default function Leads() {
   const { systemStatus } = useAuth();
   const orgId = systemStatus?.organization?.id;
-  const sdk = getOCEClient();
 
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +29,7 @@ export default function Leads() {
   const [filterStatus, setFilterStatus] = useState<string>('');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormData>(EMPTY);
+  const [form, setForm] = useState<LeadFormData>(EMPTY_LEAD_FORM);
   const [saving, setSaving] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
@@ -64,15 +37,8 @@ export default function Leads() {
     if (!orgId) return;
     setLoading(true); setError(null);
     try {
-      let q = sdk.supabase
-        .from('leads')
-        .select('*')
-        .eq('org_id', orgId)
-        .order('created_at', { ascending: false });
-      if (filterStatus) q = q.eq('status', filterStatus);
-      const { data, error } = await q;
-      if (error) throw error;
-      setLeads((data as Lead[]) ?? []);
+      const data = await listLeads(orgId, filterStatus);
+      setLeads(data);
     } catch (e: any) {
       setError(classifyDbError(e).message);
     } finally { setLoading(false); }
@@ -84,26 +50,12 @@ export default function Leads() {
     if (!form.name.trim() || !orgId) return;
     setSaving(true);
     try {
-      const payload = {
-        org_id: orgId,
-        name: form.name.trim(),
-        company: form.company.trim() || null,
-        email: form.email.trim() || null,
-        phone: form.phone.trim() || null,
-        source: form.source,
-        status: form.status,
-        notes: form.notes.trim() || null,
-        next_action: form.next_action.trim() || null,
-      };
       if (editingId) {
-        const { error } = await sdk.supabase.from('leads')
-          .update({ ...payload, updated_at: new Date().toISOString() }).eq('id', editingId);
-        if (error) throw error;
+        await updateLead(editingId, orgId, form);
       } else {
-        const { error } = await sdk.supabase.from('leads').insert(payload);
-        if (error) throw error;
+        await createLead(orgId, form);
       }
-      setForm(EMPTY); setShowForm(false); setEditingId(null);
+      setForm(EMPTY_LEAD_FORM); setShowForm(false); setEditingId(null);
       setSelectedLead(null); await load();
     } catch (e: any) { alert('Save failed: ' + e.message); }
     finally { setSaving(false); }
@@ -112,8 +64,7 @@ export default function Leads() {
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this lead?')) return;
     try {
-      const { error } = await sdk.supabase.from('leads').delete().eq('id', id);
-      if (error) throw error;
+      await deleteLead(id);
       if (selectedLead?.id === id) setSelectedLead(null);
       await load();
     } catch (e: any) { alert('Delete failed: ' + e.message); }
@@ -139,12 +90,21 @@ export default function Leads() {
           <h1 className="text-xl font-semibold text-gray-900">Leads</h1>
           <p className="text-sm text-gray-400 mt-0.5">Track and manage incoming business leads.</p>
         </div>
-        <button
-          onClick={() => { setForm(EMPTY); setEditingId(null); setShowForm(true); setSelectedLead(null); }}
-          className="flex items-center gap-2 px-4 py-2 bg-[#244235] text-white rounded-lg text-sm font-medium hover:bg-[#1a3026] transition-colors"
-        >
-          <Plus size={15} /> Add Lead
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/quick-lead"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 hover:border-gray-300 transition-colors"
+            title="Open mobile-first Quick Lead form"
+          >
+            <Zap size={14} className="text-[#244235]" /> Quick Lead
+          </Link>
+          <button
+            onClick={() => { setForm(EMPTY_LEAD_FORM); setEditingId(null); setShowForm(true); setSelectedLead(null); }}
+            className="flex items-center gap-2 px-4 py-2 bg-[#244235] text-white rounded-lg text-sm font-medium hover:bg-[#1a3026] transition-colors"
+          >
+            <Plus size={15} /> Add Lead
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-1 overflow-hidden">
@@ -165,7 +125,7 @@ export default function Leads() {
               className="px-2 py-1.5 border border-gray-200 rounded-lg text-[12px] text-gray-600 bg-gray-50 focus:outline-none"
             >
               <option value="">All Status</option>
-              {STATUSES.map(s => <option key={s}>{s}</option>)}
+              {LEAD_STATUSES.map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
 
@@ -185,7 +145,7 @@ export default function Leads() {
               <Users size={24} className="mx-auto text-gray-200 mb-2" />
               <p className="text-sm font-medium text-gray-500">{search || filterStatus ? 'No matching leads' : 'No leads yet'}</p>
               {!search && !filterStatus && (
-                <button onClick={() => { setForm(EMPTY); setEditingId(null); setShowForm(true); }}
+                <button onClick={() => { setForm(EMPTY_LEAD_FORM); setEditingId(null); setShowForm(true); }}
                   className="mt-3 inline-flex items-center gap-1.5 text-sm text-[#244235] hover:underline font-medium">
                   <Plus size={13} /> Add your first lead
                 </button>
@@ -194,7 +154,7 @@ export default function Leads() {
           ) : (
             <div className="flex-1 overflow-y-auto divide-y divide-gray-50">
               {filtered.map(lead => {
-                const sc = STATUS_CONFIG[lead.status] || STATUS_CONFIG.New;
+                const sc = LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.New;
                 return (
                   <div
                     key={lead.id}
@@ -235,7 +195,7 @@ export default function Leads() {
                 <div className="bg-white rounded-xl border border-gray-200 p-6">
                   <div className="flex items-center justify-between mb-5">
                     <h2 className="font-semibold text-gray-900">{editingId ? 'Edit Lead' : 'New Lead'}</h2>
-                    <button onClick={() => { setShowForm(false); setEditingId(null); setForm(EMPTY); }}
+                    <button onClick={() => { setShowForm(false); setEditingId(null); setForm(EMPTY_LEAD_FORM); }}
                       className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
                   </div>
                   <div className="space-y-4">
@@ -268,14 +228,14 @@ export default function Leads() {
                         <label className="text-xs font-medium text-gray-500 mb-1 block">Source</label>
                         <select value={form.source} onChange={e => setForm({ ...form, source: e.target.value as LeadSource })}
                           className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#244235]">
-                          {SOURCES.map(s => <option key={s}>{s}</option>)}
+                          {LEAD_SOURCES.map(s => <option key={s}>{s}</option>)}
                         </select>
                       </div>
                       <div>
                         <label className="text-xs font-medium text-gray-500 mb-1 block">Status</label>
                         <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value as LeadStatus })}
                           className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#244235]">
-                          {STATUSES.map(s => <option key={s}>{s}</option>)}
+                          {LEAD_STATUSES.map(s => <option key={s}>{s}</option>)}
                         </select>
                       </div>
                     </div>
@@ -292,7 +252,7 @@ export default function Leads() {
                         className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#244235] resize-none" />
                     </div>
                     <div className="flex justify-end gap-2 pt-2">
-                      <button onClick={() => { setShowForm(false); setEditingId(null); setForm(EMPTY); }}
+                      <button onClick={() => { setShowForm(false); setEditingId(null); setForm(EMPTY_LEAD_FORM); }}
                         className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
                       <button onClick={handleSave} disabled={!form.name.trim() || saving}
                         className="px-4 py-2 text-sm font-medium bg-[#244235] text-white rounded-lg hover:bg-[#1a3026] disabled:opacity-50">
