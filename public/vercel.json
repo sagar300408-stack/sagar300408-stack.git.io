@@ -51,6 +51,21 @@
       "source": "/home/",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/projects/hunteros",
+      "destination": "/projects/hunteros-engage/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/hunteros/",
+      "destination": "/projects/hunteros-engage/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/hunteros/index.html",
+      "destination": "/projects/hunteros-engage/",
+      "permanent": true
     }
   ],
   "headers": [

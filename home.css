@@ -1174,6 +1174,11 @@ body.home-page {
   margin-bottom: 3.5rem;
 }
 
+.home-products-grid--single {
+  grid-template-columns: minmax(0, 620px);
+  justify-content: center;
+}
+
 .home-product-card {
   background: #ffffff;
   border: 1px solid var(--ox-border);
@@ -1833,6 +1838,11 @@ body.home-page {
   margin-bottom: 3rem;
 }
 
+.home-evidence-grid--single {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
 .home-evidence-card {
   background: #ffffff;
   border: 1px solid var(--ox-border);
@@ -2147,6 +2157,10 @@ body.home-page {
     grid-template-columns: 1fr 1fr;
   }
 
+  .home-evidence-grid.home-evidence-grid--single {
+    grid-template-columns: minmax(0, 560px);
+  }
+
   .home-footer-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -2163,7 +2177,9 @@ body.home-page {
 
   .home-problems-grid,
   .home-products-grid,
+  .home-products-grid.home-products-grid--single,
   .home-evidence-grid,
+  .home-evidence-grid.home-evidence-grid--single,
   .home-tech-benchmarks {
     grid-template-columns: 1fr;
   }

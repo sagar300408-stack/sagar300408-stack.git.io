@@ -15,8 +15,6 @@ const coreUrls = [
   { loc: '/contact/', priority: '0.8', changefreq: 'monthly' },
   { loc: '/ai-workflow-automation/', priority: '0.9', changefreq: 'monthly' },
   { loc: '/autonomous-agents/', priority: '0.9', changefreq: 'monthly' },
-  { loc: '/ai-receptionist/', priority: '0.9', changefreq: 'monthly' },
-  { loc: '/enterprise-rag/', priority: '0.9', changefreq: 'monthly' },
   { loc: '/lead-generation-automation/', priority: '0.9', changefreq: 'monthly' },
   { loc: '/ai-for-real-estate/', priority: '0.9', changefreq: 'monthly' },
   { loc: '/ai-for-logistics/', priority: '0.9', changefreq: 'monthly' },
@@ -41,10 +39,12 @@ function generateSitemap() {
   </url>`);
   });
 
-  // Scan projects directory
+  // Scan projects directory (only expose flagship product)
+  const flagshipProjects = new Set(['hunteros-engage']);
   const projectsDir = path.join(rootDir, 'projects');
   if (fs.existsSync(projectsDir)) {
     const projects = fs.readdirSync(projectsDir).filter(file => {
+      if (!flagshipProjects.has(file)) return false;
       const fullPath = path.join(projectsDir, file);
       return fs.statSync(fullPath).isDirectory() && fs.existsSync(path.join(fullPath, 'index.html'));
     });
@@ -54,7 +54,7 @@ function generateSitemap() {
     <loc>${domain}/projects/${proj}/</loc>
     <lastmod>${currentDate}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>`);
     });
   }

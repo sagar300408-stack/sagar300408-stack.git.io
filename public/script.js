@@ -586,33 +586,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const outcomeTextarea = targetModal.querySelector('#interest-outcome');
       if (bizTextarea && outcomeTextarea) {
         const lowerProj = projectName.toLowerCase();
-        if (lowerProj.includes('sunny')) {
-          bizTextarea.value = "We are developing an educational or children's application and need a safe, age-appropriate conversational AI interface with content filtering and guided learning.";
-          outcomeTextarea.value = "Integrate a child-friendly conversational assistant similar to Sunny AI, incorporating safety moderation guardrails, interactive storytelling, and kid-appropriate language models.";
-        } else if (lowerProj.includes('engage')) {
+        if (lowerProj.includes('engage')) {
           bizTextarea.value = "We want to automate incoming customer engagement, lead qualification, and appointment scheduling across WhatsApp and phone. Currently, follow-ups are manual and leads get cold.";
           outcomeTextarea.value = "Deploy a customized version of HunterOS Engage to automatically capture, qualify, and follow up with leads, and coordinate bookings inside a unified business dashboard.";
-        } else if (lowerProj.includes('hunter')) {
-          bizTextarea.value = "We want to scale our outbound B2B sales development. We currently have a team of SDRs manually searching LinkedIn, scraping websites, and writing personalized cold emails.";
-          outcomeTextarea.value = "Deploy a customized version of HunterOS to automate B2B lead generation, scraping, and personalized outreach, aiming to double our booked demo rate.";
-        } else if (lowerProj.includes('life')) {
-          bizTextarea.value = "I want to manage my personal daily routines, task scheduling, notes, and personal learning in a single unified AI-powered interface rather than using multiple disconnected apps.";
-          outcomeTextarea.value = "Deploy a customized personal workspace modeled after LifeOS, utilizing local AI agents and cognitive memory search to help me manage my daily schedule and capture insights.";
-        } else if (lowerProj.includes('rag')) {
-          bizTextarea.value = "We have massive internal company documentation (PDFs, wikis, Notion pages) and need a secure internal AI chatbot. Data security, user permissions, and LLM API cost monitoring are critical for us.";
-          outcomeTextarea.value = "Implement a secure Enterprise RAG chatbot that connects to our company knowledge base, enforces role-based access, and tracks LLM token usage/costs across departments.";
-        } else if (lowerProj.includes('receptionist') || lowerProj.includes('ojas')) {
-          bizTextarea.value = "We run an educational institute or service business with high volumes of incoming student and parent inquiries via web and phone. Staff spend hours manually answering FAQs and scheduling tours.";
-          outcomeTextarea.value = "Deploy an AI receptionist and inquiry automation system based on Ojas.ai to automatically answer common questions, route leads, and schedule student bookings.";
-        } else if (lowerProj.includes('shadow')) {
-          bizTextarea.value = "We have complex operational processes across multiple legacy business systems. We want to identify inefficiencies and automatically map background operations to find opportunities for automation.";
-          outcomeTextarea.value = "Set up an operation mapping system based on the ShadowOS framework to log workflow steps, trace bottlenecks, and identify potential automation targets.";
-        } else if (lowerProj.includes('route') || lowerProj.includes('swift')) {
-          bizTextarea.value = "We run a logistics and dispatch operation with multiple vehicles. We currently coordinate routes and assign tasks to drivers using manual spreadsheets and unstructured phone calls.";
-          outcomeTextarea.value = "Deploy an intelligent dispatch dashboard like SwiftRoute AI to automate vehicle routing, parse operator messages into structured telemetry, and optimize driver delivery schedules.";
-        } else if (lowerProj.includes('mission') || lowerProj.includes('control')) {
-          bizTextarea.value = "We operate a high-volume system with real-time webhooks, event ingestion, and infrastructure metrics. We need a live, interactive operations dashboard with WebSockets connectivity.";
-          outcomeTextarea.value = "Create a high-performance live operations console modeled after Mission Control, to monitor real-time infrastructure status and handle low-latency system telemetry.";
         } else {
           bizTextarea.value = `We are interested in adapting the architecture of the '${projectName}' system for our custom business requirements.`;
           outcomeTextarea.value = `Deploy a custom tailored solution based on the architecture of the '${projectName}' project.`;
@@ -622,24 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const textarea = targetModal.querySelector('#audit-process');
       if (textarea) {
         const lowerProj = projectName.toLowerCase();
-        if (lowerProj.includes('sunny')) {
-          textarea.value = "I am interested in getting a workflow efficiency and automation audit for my project 'Sunny AI Companion'. I'd like to analyze opportunities for integrating age-appropriate LLMs and content moderation layers into an educational companion.";
-        } else if (lowerProj.includes('engage')) {
+        if (lowerProj.includes('engage')) {
           textarea.value = "I am interested in getting a customer engagement automation audit based on the HunterOS Engage architecture. I'd like to analyze opportunities for integrating automatic lead qualification, WhatsApp support, automated follow-ups, and calendar scheduling.";
-        } else if (lowerProj.includes('hunter')) {
-          textarea.value = "I am interested in getting a B2B sales automation audit based on the HunterOS architecture. I'd like to analyze opportunities for integrating autonomous B2B lead generation, deep company scraping, pain point detection, and personalized email outreach.";
-        } else if (lowerProj.includes('life')) {
-          textarea.value = "I am interested in getting a personal workflow efficiency and cognitive optimization audit based on the LifeOS framework. I'd like to explore how to integrate an Intelligence Hub and Agentic Scouts to automate my personal operating environment.";
-        } else if (lowerProj.includes('rag')) {
-          textarea.value = "I am interested in getting an enterprise AI audit based on the Enterprise RAG architecture. I'd like to explore how to safely implement secure role-based access controls (RBAC) and cost monitoring for our company knowledge base.";
-        } else if (lowerProj.includes('receptionist') || lowerProj.includes('ojas')) {
-          textarea.value = "I am interested in getting an AI receptionist audit based on the Ojas.ai architecture. I'd like to explore automating inbound customer inquiries, call scheduling, and lead routing for my education institute.";
-        } else if (lowerProj.includes('shadow')) {
-          textarea.value = "I am interested in getting an operational efficiency audit based on the ShadowOS framework. I'd like to analyze how we can map manual business operations and identify hidden automation opportunities using background intelligence.";
-        } else if (lowerProj.includes('route') || lowerProj.includes('swift')) {
-          textarea.value = "I am interested in getting a logistics automation audit based on the SwiftRoute AI dashboard. I'd like to explore how to convert unstructured operator inputs into structured telemetry and dispatch tasks automatically.";
-        } else if (lowerProj.includes('mission') || lowerProj.includes('control')) {
-          textarea.value = "I am interested in getting a real-time infrastructure audit based on the Mission Control platform. I'd like to analyze webhook ingestion speed, WebSockets pipelines, and custom operations dash indicators.";
         } else {
           textarea.value = `I am interested in getting an AI automation audit based on the '${projectName}' architecture.`;
         }
@@ -752,10 +712,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const lowerProj = productInterest.toLowerCase();
         if (lowerProj.includes('agent')) {
           typeSelect.value = 'AI Agent';
-        } else if (lowerProj.includes('automation') || lowerProj.includes('ojas')) {
+        } else if (lowerProj.includes('automation')) {
           typeSelect.value = 'AI Automation';
-        } else if (lowerProj.includes('route') || lowerProj.includes('control') || lowerProj.includes('shadow') || lowerProj.includes('lifeos') || lowerProj.includes('hunteros')) {
-          typeSelect.value = 'Internal Business Tool';
+        } else if (lowerProj.includes('engage')) {
+          typeSelect.value = 'AI Agent';
         } else {
           typeSelect.value = 'Other';
         }
