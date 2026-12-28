@@ -54,7 +54,7 @@ function Protected({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
-    return <GlobalLoader message="Redirecting to sign in…" />;
+    return <GlobalLoader message="Sign in required, redirecting please wait..." />;
   }
 
   return <>{children}</>;
