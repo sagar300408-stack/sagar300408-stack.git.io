@@ -10,7 +10,6 @@ import {
   ArrowLeft,
   Plus,
   ChevronDown,
-  Loader2,
   ExternalLink,
   RotateCcw,
 } from 'lucide-react';
@@ -537,12 +536,12 @@ export default function QuickLead() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[52px] px-8 py-3.5 bg-[#244235] text-white rounded-xl font-semibold text-base hover:bg-[#1a3026] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
+                className="relative overflow-hidden min-h-[52px] px-8 py-3.5 bg-[#244235] text-white rounded-xl font-semibold text-base hover:bg-[#1a3026] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
               >
                 {submitting ? (
                   <>
-                    <Loader2 size={18} className="animate-spin" />
-                    <span>Saving Lead...</span>
+                    <span className="ox-btn-skeleton" aria-hidden="true"><span className="ox-btn-skeleton__bar" /><span className="ox-btn-skeleton__shimmer" /></span>
+                    <span style={{ opacity: 0.15 }}>Submit Lead</span>
                   </>
                 ) : (
                   <span>Submit Lead</span>
@@ -566,12 +565,12 @@ export default function QuickLead() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 min-h-[52px] px-5 py-3.5 bg-[#244235] text-white rounded-xl font-semibold text-base hover:bg-[#1a3026] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
+                  className="relative overflow-hidden flex-1 min-h-[52px] px-5 py-3.5 bg-[#244235] text-white rounded-xl font-semibold text-base hover:bg-[#1a3026] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
                 >
                   {submitting ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" />
-                      <span>Saving Lead...</span>
+                      <span className="ox-btn-skeleton" aria-hidden="true"><span className="ox-btn-skeleton__bar" /><span className="ox-btn-skeleton__shimmer" /></span>
+                      <span style={{ opacity: 0.15 }}>Submit Lead</span>
                     </>
                   ) : (
                     <span>Submit Lead</span>

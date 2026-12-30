@@ -201,10 +201,13 @@ export default function Login() {
               className="w-full bg-[#182d24] text-white px-4 py-3.5 rounded-xl text-sm font-medium hover:bg-[#11211a] transition-colors disabled:opacity-70 flex justify-center items-center group relative overflow-hidden mt-6"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full duration-700 ease-in-out transition-transform" />
-              {loading ? (
-                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              ) : null}
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading && (
+                <span className="ox-btn-skeleton" aria-hidden="true">
+                  <span className="ox-btn-skeleton__bar" />
+                  <span className="ox-btn-skeleton__shimmer" />
+                </span>
+              )}
+              <span style={{ opacity: loading ? 0.15 : 1 }}>Sign In</span>
               {!loading && <ArrowRight size={16} className="absolute right-4 text-white/70 group-hover:text-white transition-colors" />}
             </button>
           </form>

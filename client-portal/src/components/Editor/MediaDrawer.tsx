@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { X, Search, Upload, CheckCircle } from 'lucide-react';
 import { getOCEClient } from '../../lib/sdk';
 import { useToast } from '../Layout/ToastProvider';
+import { SkeletonReveal } from '../UI';
 
 interface MediaDrawerProps {
   isOpen: boolean;
@@ -173,12 +174,24 @@ export default function MediaDrawer({ isOpen, onClose, onSelectImage }: MediaDra
           )}
 
           {/* Media Grid */}
-          {loadingMedia ? (
-            <div className="flex items-center justify-center py-12 gap-2 text-text-muted">
-              <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm">Loading media...</span>
-            </div>
-          ) : filteredMedia.length > 0 ? (
+          <SkeletonReveal
+            loading={loadingMedia}
+            durationMs={400}
+            skeletonClassName="ox-skeleton-reveal__layer--seamless"
+            ariaLabel="Loading media"
+            skeleton={
+              <div className="grid grid-cols-2 gap-3" aria-hidden="true">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className="aspect-square rounded-md ox-skeleton-block"
+                    style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+                  />
+                ))}
+              </div>
+            }
+          >
+            {filteredMedia.length > 0 ? (
             <>
               <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wider">
                 {search ? `Results for "${search}"` : 'Your Uploads'} ({filteredMedia.length})
@@ -216,6 +229,7 @@ export default function MediaDrawer({ isOpen, onClose, onSelectImage }: MediaDra
               <p className="text-xs mt-1">Upload your first image above.</p>
             </div>
           ) : null}
+          </SkeletonReveal>
         </div>
       </div>
     </>

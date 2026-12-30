@@ -144,7 +144,7 @@ export default function GrowthOverview() {
               title="Refresh growth pulse data"
               className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg text-xs font-medium transition-colors disabled:opacity-60"
             >
-              <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
+              <RefreshCw size={13} className={refreshing ? 'opacity-60' : ''} />
               <span>Refresh</span>
             </button>
             <NavLink

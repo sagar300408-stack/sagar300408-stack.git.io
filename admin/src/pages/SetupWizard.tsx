@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { AdminSkeletonBlock } from '../components/UI/Motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { getOCEClient } from '../lib/sdk';
 import {
   CheckCircle2,
-  Loader2,
   Building2,
   Layers,
   Sparkles,
@@ -125,7 +125,7 @@ export default function SetupWizard() {
       return <CheckCircle2 size={18} className="text-green-400 flex-shrink-0" />;
     }
     if (step.status === 'running') {
-      return <Loader2 size={18} className="text-accent animate-spin flex-shrink-0" />;
+      return <span className="inline-block w-4 h-4 rounded-full ox-skeleton-block flex-shrink-0" style={{ border: '1px solid rgba(255,255,255,0.2)' }} aria-label="Running" />;
     }
     if (step.status === 'error') {
       return <span className="text-red-400 flex-shrink-0 text-lg leading-none">✕</span>;
@@ -270,9 +270,7 @@ export default function SetupWizard() {
                   </>
                 ) : (
                   <>
-                    <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-accent/10 border border-accent/20 text-accent mb-4">
-                      <Loader2 size={28} className="animate-spin" />
-                    </div>
+                    <div className="max-w-xs mx-auto mb-4"><AdminSkeletonBlock ariaLabel="Initializing workspace" rows={2} compact /></div>
                     <h2 className="text-xl font-semibold text-text-primary">Initializing…</h2>
                     <p className="text-text-muted text-sm mt-1">Setting up your workspace, please wait.</p>
                   </>

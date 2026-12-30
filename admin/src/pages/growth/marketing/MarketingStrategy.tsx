@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../../../components/UI/Motion';
 import { useSearchParams } from 'react-router-dom';
 import {
   Target, Users, Building2, Plus, Edit2, Archive,
@@ -288,10 +289,7 @@ export default function MarketingStrategy() {
       {/* Main Content */}
       <div className="flex-1 max-w-7xl mx-auto px-6 py-8 w-full">
         {loading ? (
-          <div className="flex items-center justify-center h-48 text-gray-400 text-xs">
-            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#244235] mr-2" />
-            Loading strategic foundation…
-          </div>
+          <AdminSkeletonBlock ariaLabel="Loading strategic foundation" rows={4} />
         ) : activeTab === 'objectives' ? (
           /* ── Objectives Tab ── */
           <div>

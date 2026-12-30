@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { getOCEClient } from '../lib/sdk';
 import { Box, ExternalLink, ArrowRight } from 'lucide-react';
+import { SkeletonReveal } from '../components/UI';
 
 interface ActiveProduct {
   id: string;
@@ -86,16 +87,34 @@ export default function MyProducts() {
     loadPurchasedProducts();
   }, [user]);
 
-  if (loading) {
-    return (
-      <div style={{ padding: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ fontSize: '14px', color: '#787875' }}>Loading your organization's products…</p>
+  const myProductsSkeleton = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }} aria-hidden="true">
+      <div style={{ height: 64, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="ox-skeleton-default__line" style={{ width: 260, height: 26 }} />
+        <div className="ox-skeleton-default__line" style={{ width: 420, height: 14 }} />
       </div>
-    );
-  }
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '20px' }}>
+        {[0, 1].map((i) => (
+          <div key={i} className="ox-skeleton-block" style={{ height: 220, padding: 24, border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div className="ox-skeleton-default__line" style={{ width: '40%', height: 14, marginBottom: 14 }} />
+            <div className="ox-skeleton-default__line" style={{ width: '70%', height: 22, marginBottom: 12 }} />
+            <div className="ox-skeleton-default__line" style={{ width: '90%', height: 14 }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div style={{ padding: '32px 40px', maxWidth: '1440px', margin: '0 auto', boxSizing: 'border-box' }}>
+      <SkeletonReveal
+        loading={loading}
+        durationMs={400}
+        skeletonClassName="ox-skeleton-reveal__layer--seamless"
+        skeleton={myProductsSkeleton}
+        ariaLabel="Loading your organization's products"
+      >
+      <div>
       {/* ─── Header ─── */}
       <div style={{ marginBottom: '32px' }}>
         <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#1c1c1c', margin: '0 0 8px 0', letterSpacing: '-0.02em' }}>
@@ -236,6 +255,8 @@ export default function MyProducts() {
           </NavLink>
         </div>
       )}
+      </div>
+      </SkeletonReveal>
     </div>
   );
 }

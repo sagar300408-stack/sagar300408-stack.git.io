@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../../../components/UI/Motion';
 import { useSearchParams } from 'react-router-dom';
 import {
   Briefcase, Plus, Clock, DollarSign, Calendar,
@@ -495,10 +496,7 @@ export default function MarketingInitiatives() {
 
       {/* Initiatives List */}
       {loading ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-[#244235] border-t-transparent mb-3" />
-          <p className="text-sm font-medium text-gray-500">Loading marketing initiatives...</p>
-        </div>
+        <AdminSkeletonBlock ariaLabel="Loading marketing initiatives" rows={4} />
       ) : filteredInitiatives.length === 0 ? (
         <GrowthEmptyState
           icon={Briefcase}

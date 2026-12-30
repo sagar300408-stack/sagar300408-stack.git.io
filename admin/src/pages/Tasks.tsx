@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../components/UI/Motion';
 import {
   ListTodo, Search, CheckSquare, Clock, AlertCircle, Plus, Square
 } from 'lucide-react';
@@ -123,7 +124,7 @@ export default function Tasks() {
         )}
 
         {loading ? (
-          <div className="flex justify-center py-16"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#244235]" /></div>
+          <AdminSkeletonBlock ariaLabel="Loading tasks" rows={4} />
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-xl border border-gray-200 py-20 text-center">
             <ListTodo size={32} className="mx-auto text-gray-200 mb-4" />

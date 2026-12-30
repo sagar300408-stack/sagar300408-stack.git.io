@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { AdminSkeletonBlock } from '../UI/Motion';
 import { X, Search, Upload, CheckCircle } from 'lucide-react';
 import { getOCEClient } from '../../lib/sdk';
 import { useToast } from '../Layout/ToastProvider';
@@ -174,10 +175,7 @@ export default function MediaDrawer({ isOpen, onClose, onSelectImage }: MediaDra
 
           {/* Media Grid */}
           {loadingMedia ? (
-            <div className="flex items-center justify-center py-12 gap-2 text-text-muted">
-              <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm">Loading media...</span>
-            </div>
+            <AdminSkeletonBlock ariaLabel="Loading media" rows={3} compact />
           ) : filteredMedia.length > 0 ? (
             <>
               <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wider">

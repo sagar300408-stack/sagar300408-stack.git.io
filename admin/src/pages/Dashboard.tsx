@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { AdminSkeletonBlock } from '../components/UI/Motion';
 import { Link, useNavigate } from 'react-router-dom'
 import { getOCEClient } from '../lib/sdk'
 import { FileText, Plus, Archive, Edit, Copy, CheckSquare, Square, Search, X, Clock, Eye } from 'lucide-react'
@@ -371,8 +372,7 @@ export default function Dashboard() {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-text-muted">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto mb-2" />
-                    Loading insights...
+                    <AdminSkeletonBlock ariaLabel="Loading insights" rows={4} />
                   </td>
                 </tr>
               ) : filteredNodes.length === 0 ? (

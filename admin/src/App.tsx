@@ -9,6 +9,7 @@ import SetupWizard from './pages/SetupWizard';
 import SidebarLayout from './components/Layout/SidebarLayout';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { ToastProvider } from './components/Layout/ToastProvider';
+import { SkeletonReveal, useAdminGlobalMotion } from './components/UI/Motion';
 import './App.css';
 
 // Control Center modules
@@ -51,9 +52,28 @@ import {
  */
 function GlobalLoader() {
   return (
-    <div className="h-screen w-full flex flex-col items-center justify-center bg-bg-primary gap-4">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
-      <p className="text-text-muted text-sm">Loading…</p>
+    <div className="min-h-screen w-full flex bg-bg-primary p-6 gap-6">
+      <div style={{ width: 220, flexShrink: 0 }} className="hidden md:block">
+        <SkeletonReveal loading durationMs={400} ariaLabel="Loading admin portal">
+          <div style={{ height: 'calc(100vh - 48px)' }} />
+        </SkeletonReveal>
+      </div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <SkeletonReveal loading durationMs={400} ariaLabel="Loading admin portal">
+          <div style={{ height: 72 }} />
+        </SkeletonReveal>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+          {[0, 1, 2].map((i) => (
+            <SkeletonReveal key={i} loading durationMs={400} ariaLabel="Loading admin portal">
+              <div style={{ height: 120 }} />
+            </SkeletonReveal>
+          ))}
+        </div>
+        <SkeletonReveal loading durationMs={400} ariaLabel="Loading admin portal">
+          <div style={{ height: 260 }} />
+        </SkeletonReveal>
+        <span className="sr-only">Loading…</span>
+      </div>
     </div>
   );
 }
@@ -124,6 +144,7 @@ function SetupGuard({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useAdminGlobalMotion();
   return (
     <ToastProvider>
       <AuthProvider>

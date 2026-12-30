@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../../../components/UI/Motion';
 import {
   Share2, Plus, Edit2, CheckCircle2, X,
   ToggleLeft, ToggleRight
@@ -202,10 +203,7 @@ export default function MarketingChannels() {
         {/* Channels Table */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
           {loading ? (
-            <div className="flex items-center justify-center h-48 text-gray-400 text-xs">
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#244235] mr-2" />
-              Loading acquisition channels…
-            </div>
+            <AdminSkeletonBlock ariaLabel="Loading acquisition channels" rows={3} />
           ) : filtered.length === 0 ? (
             <GrowthEmptyState
               icon={Share2}

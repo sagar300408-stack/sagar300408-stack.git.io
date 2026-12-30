@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../components/UI/Motion';
 import { Link } from 'react-router-dom';
 import {
   Plus, Search, Filter, X, Edit2, Trash2,
@@ -139,7 +140,7 @@ export default function Leads() {
 
           {/* List */}
           {loading ? (
-            <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#244235]" /></div>
+            <AdminSkeletonBlock ariaLabel="Loading leads" rows={4} />
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
               <Users size={24} className="mx-auto text-gray-200 mb-2" />

@@ -6,6 +6,7 @@ import { classifyDbError } from '../lib/dbErrors';
 import { 
   Check, ArrowRight, ShieldCheck, Lock, Sparkles, X, AlertCircle, Box 
 } from 'lucide-react';
+import { SkeletonReveal } from '../components/UI';
 
 const MAIN_SITE_SIGNIN =
   import.meta.env.VITE_MAIN_SITE_URL ||
@@ -239,21 +240,31 @@ export default function ExploreProducts() {
         </div>
       )}
 
-      {/* ─── State 2: Loading Spinner ─── */}
-      {loading ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 0', gap: '16px' }}>
-          <div style={{ width: '32px', height: '32px', borderRadius: '50%', border: '3px solid #e8e8e5', borderTopColor: '#244235', animation: 'spin 1s linear infinite' }} />
-          <p style={{ fontSize: '14px', color: '#787875', margin: 0 }}>
-            Querying authoritative product catalogue…
-          </p>
-          <style>{`
-            @keyframes spin {
-              0% { transform: rotate(0deg); }
-              100% { transform: rotate(360deg); }
-            }
-          `}</style>
-        </div>
-      ) : error ? null : products.length === 0 ? (
+      {/* ─── State 2+: SkeletonReveal Handoff ─── */}
+      <SkeletonReveal
+        loading={loading}
+        durationMs={400}
+        skeletonClassName="ox-skeleton-reveal__layer--seamless"
+        ariaLabel="Querying authoritative product catalogue"
+        skeleton={
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }} aria-hidden="true">
+            {[0, 1].map((idx) => (
+              <div key={idx} style={{ backgroundColor: '#141417', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '32px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+                  <div className="ox-skeleton-default__line" style={{ width: '28%', height: 14 }} />
+                  <div className="ox-skeleton-default__line" style={{ width: '52%', height: 26 }} />
+                  <div className="ox-skeleton-default__line" style={{ width: '80%', height: 14 }} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+                  <div className="ox-skeleton-block" style={{ height: 140, border: '1px solid rgba(255,255,255,0.06)' }} />
+                  <div className="ox-skeleton-block" style={{ height: 140, border: '1px solid rgba(255,255,255,0.06)' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        }
+      >
+      {error ? null : products.length === 0 ? (
         /* ─── State 3: Genuinely Empty Catalogue ─── */
         <div style={{
           backgroundColor: '#ffffff',
@@ -464,6 +475,7 @@ export default function ExploreProducts() {
           ))}
         </div>
       )}
+      </SkeletonReveal>
 
       {/* ─── MODAL 1: Guest Authentication Prompt ─── */}
       {showAuthModal && (

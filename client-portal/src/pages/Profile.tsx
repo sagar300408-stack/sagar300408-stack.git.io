@@ -3,6 +3,7 @@ import { getOCEClient } from '../lib/sdk';
 import { useAuth } from '../lib/AuthContext';
 import { useToast } from '../components/Layout/ToastProvider';
 import { User, Building2, FileText, MapPin, ShieldCheck, LogOut, Send } from 'lucide-react';
+import { SkeletonReveal } from '../components/UI';
 
 export default function Profile() {
   useEffect(() => {
@@ -152,15 +153,30 @@ export default function Profile() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  if (loading) {
-    return (
-      <div style={{ padding: '60px', display: 'flex', justifyContent: 'center' }}>
-        <div className="w-6 h-6 border-2 border-[#244235] border-t-transparent rounded-full animate-spin"></div>
+  const profileSkeleton = (
+    <div style={{ padding: '60px 80px', maxWidth: 900 }} aria-hidden="true">
+      <div className="ox-skeleton-block" style={{ padding: 28, border: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div className="ox-skeleton-default__line" style={{ width: '38%', height: 26 }} />
+        <div className="ox-skeleton-default__line" style={{ width: '68%', height: 14 }} />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 8 }}>
+          <div className="ox-skeleton-default__line" style={{ width: '100%', height: 42 }} />
+          <div className="ox-skeleton-default__line" style={{ width: '100%', height: 42 }} />
+          <div className="ox-skeleton-default__line" style={{ width: '100%', height: 42 }} />
+          <div className="ox-skeleton-default__line" style={{ width: '100%', height: 42 }} />
+        </div>
+        <div className="ox-skeleton-default__line" style={{ width: '100%', height: 120 }} />
       </div>
-    );
-  }
+    </div>
+  );
 
   return (
+    <SkeletonReveal
+      loading={loading}
+      durationMs={400}
+      skeletonClassName="ox-skeleton-reveal__layer--seamless"
+      skeleton={profileSkeleton}
+      ariaLabel="Loading account settings"
+    >
     <>
       <style>{`
         /* Core Layout */
@@ -721,5 +737,6 @@ export default function Profile() {
         </div>
       </div>
     </>
+    </SkeletonReveal>
   );
 }

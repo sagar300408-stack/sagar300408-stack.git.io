@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../../../components/UI/Motion';
 import { useSearchParams } from 'react-router-dom';
 import {
   FlaskConical, Plus, Edit2, Play, Check, X
@@ -226,10 +227,7 @@ export default function MarketingExperiments() {
         {/* Experiments List */}
         <div>
           {loading ? (
-            <div className="flex items-center justify-center h-48 text-gray-400 text-xs">
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#244235] mr-2" />
-              Loading growth experiments…
-            </div>
+            <AdminSkeletonBlock ariaLabel="Loading growth experiments" rows={3} />
           ) : filtered.length === 0 ? (
             <GrowthEmptyState
               icon={FlaskConical}

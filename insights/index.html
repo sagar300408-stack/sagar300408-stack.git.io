@@ -10,6 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/components/ox-magnetic-button.js" defer></script>
+    <script src="/components/ox-gliding-nav-tabs.js" defer></script>
+    <script src="/components/ox-skeleton-reveal.js" defer></script>
     <script src="/components/ox-navbar.js" defer></script>
     <script src="/components/ox-footer.js" defer></script>
     
@@ -64,7 +67,7 @@
             filter: brightness(0) !important; /* Ensure logo is dark */
         }
 
-        ox-navbar .navbar .nav-toggle span {
+        ox-navbar .navbar .nav-toggle span:not(.ox-magnetic-btn__inner) {
             background-color: #111827 !important; /* Mobile menu icon */
         }
 
@@ -345,21 +348,33 @@
         }
 
         /* ---------- Skeleton Loaders & Empty State ---------- */
-        .skeleton {
+        .ox-skel-surface {
+            position: relative;
+            overflow: hidden;
+            background: var(--ox-skeleton-base, #141417);
+            border: 1px solid var(--ox-border-subtle, rgba(255, 255, 255, 0.08));
+            border-radius: 8px;
+        }
+
+        .ox-skel-surface::after {
+            content: '';
+            position: absolute;
+            inset: 0;
             background: linear-gradient(
                 90deg,
-                rgba(0,0,0,0.04) 25%,
-                rgba(0,0,0,0.08) 50%,
-                rgba(0,0,0,0.04) 75%
+                transparent,
+                rgba(255, 255, 255, 0.06),
+                transparent
             );
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
-            border-radius: 6px;
+            transform: translateX(-100%);
+            animation: ox-shimmer-sweep 1.35s ease-in-out infinite;
         }
-        
-        @keyframes shimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ox-skel-surface::after {
+                animation: none !important;
+                display: none !important;
+            }
         }
 
         /* Force empty state blocks to match light background */
@@ -446,16 +461,92 @@
 
     <main style="display: flex; flex-direction: column; width: 100%;">
         <div style="flex-grow: 1; width: 100%;">
-            <section class="insights-grid" id="insightsGrid">
-                <!-- JS injection -->
-            </section>
+            <ox-skeleton-reveal id="insights-skeleton-reveal" loading seamless duration="400" aria-label="Loading insights">
+                <div slot="skeleton" class="insights-grid" aria-hidden="true">
+                    <div class="insight-card" style="pointer-events: none; background: #141417; border-color: rgba(255,255,255,0.08);">
+                        <div class="image-wrapper ox-skel-surface"></div>
+                        <div class="content">
+                            <div class="ox-skel-surface" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
+                            <div class="footer" style="border-top: none;">
+                                <div class="ox-skel-surface" style="height: 16px; width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-card" style="pointer-events: none; background: #141417; border-color: rgba(255,255,255,0.08);">
+                        <div class="image-wrapper ox-skel-surface"></div>
+                        <div class="content">
+                            <div class="ox-skel-surface" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
+                            <div class="footer" style="border-top: none;">
+                                <div class="ox-skel-surface" style="height: 16px; width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-card" style="pointer-events: none; background: #141417; border-color: rgba(255,255,255,0.08);">
+                        <div class="image-wrapper ox-skel-surface"></div>
+                        <div class="content">
+                            <div class="ox-skel-surface" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
+                            <div class="footer" style="border-top: none;">
+                                <div class="ox-skel-surface" style="height: 16px; width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-card" style="pointer-events: none; background: #141417; border-color: rgba(255,255,255,0.08);">
+                        <div class="image-wrapper ox-skel-surface"></div>
+                        <div class="content">
+                            <div class="ox-skel-surface" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
+                            <div class="footer" style="border-top: none;">
+                                <div class="ox-skel-surface" style="height: 16px; width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-card" style="pointer-events: none; background: #141417; border-color: rgba(255,255,255,0.08);">
+                        <div class="image-wrapper ox-skel-surface"></div>
+                        <div class="content">
+                            <div class="ox-skel-surface" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
+                            <div class="footer" style="border-top: none;">
+                                <div class="ox-skel-surface" style="height: 16px; width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-card" style="pointer-events: none; background: #141417; border-color: rgba(255,255,255,0.08);">
+                        <div class="image-wrapper ox-skel-surface"></div>
+                        <div class="content">
+                            <div class="ox-skel-surface" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
+                            <div class="ox-skel-surface" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
+                            <div class="ox-skel-surface" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
+                            <div class="footer" style="border-top: none;">
+                                <div class="ox-skel-surface" style="height: 16px; width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <section class="insights-grid" id="insightsGrid">
+                    <!-- JS injection -->
+                </section>
+            </ox-skeleton-reveal>
         </div>
 
         <!-- START CTA MODULE -->
         <div class="article-cta" style="text-align: center; margin: 4rem auto 6rem; padding: 3rem 2rem; background: var(--bg-card, #f8f9fa); border-radius: 16px; border: 1px solid var(--border-color, #eaeaea); max-width: 720px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); width: 100%;">
             <h3 class="gradient-text" style="font-size: 2rem; margin-bottom: 1rem; font-family: 'Outfit', sans-serif; font-weight: 600;">Ready to transform your workflow?</h3>
             <p style="color: var(--text-secondary, #666); margin-bottom: 2rem; font-size: 1.15rem; line-height: 1.6;">Let's map out your autonomous AI architecture and build a custom solution for your business.</p>
-            <button class="btn btn-primary" data-modal-target="start-project-modal" style="padding: 1rem 2.5rem; font-size: 1.1rem; border-radius: 50px; cursor: pointer; background: var(--accent-color, #244235); box-shadow: 0 0 25px rgba(36, 180, 100, 0.5); transition: box-shadow 0.3s ease, transform 0.2s;" onmouseover="this.style.boxShadow='0 0 35px rgba(36, 220, 120, 0.7)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='0 0 25px rgba(36, 180, 100, 0.5)'; this.style.transform='translateY(0)'">
+            <button class="btn btn-primary" data-modal-target="start-project-modal" style="padding: 1rem 2.5rem; font-size: 1.1rem; border-radius: 50px; cursor: pointer; background: var(--accent-color, #244235); box-shadow: 0 0 25px rgba(36, 180, 100, 0.5); transition: box-shadow 0.3s ease;" onmouseover="this.style.boxShadow='0 0 35px rgba(36, 220, 120, 0.7)'" onmouseout="this.style.boxShadow='0 0 25px rgba(36, 180, 100, 0.5)'">
                 Start a Project
             </button>
         </div>

@@ -33,6 +33,9 @@
     .reset-state.active { display: block; }
     .reset-btn { margin-top: var(--space-md); }
   </style>
+  <script src="/components/ox-magnetic-button.js" defer></script>
+  <script src="/components/ox-gliding-nav-tabs.js" defer></script>
+  <script src="/components/ox-skeleton-reveal.js" defer></script>
   <script src="/components/ox-navbar.js" defer></script>
   <script src="/components/ox-footer.js" defer></script>
 </head>
@@ -53,7 +56,15 @@
       <div id="state-loading" class="reset-state active">
         <h1 class="gradient-text">Verifying Link</h1>
         <p>Please wait while we securely verify your reset link...</p>
-        <div class="loader" style="margin: 20px auto; display: block; border-color: var(--accent-light) transparent transparent transparent;"></div>
+        <div class="ox-skeleton-reveal__layer" role="status" aria-label="Verifying reset link" style="padding: 1.25rem; margin-top: 0.5rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.9rem;">
+            <div class="ox-skeleton-default__line ox-skeleton-default__line--mid" style="height: 14px;"></div>
+            <div class="ox-skeleton-default__line ox-skeleton-default__line--wide" style="height: 40px; width: 100%;"></div>
+            <div class="ox-skeleton-default__line ox-skeleton-default__line--wide" style="height: 40px; width: 100%;"></div>
+            <div class="ox-skeleton-default__line ox-skeleton-default__line--wide" style="height: 44px; width: 100%; border-radius: 9999px;"></div>
+          </div>
+          <div class="ox-skeleton-reveal__shimmer" aria-hidden="true"></div>
+        </div>
       </div>
 
       <!-- Invalid/Expired Token State -->
@@ -91,7 +102,6 @@
 
           <button type="submit" class="btn btn-primary form-submit-btn" id="btn-update-submit" style="width: 100%;">
             <span class="btn-text">Update Password</span>
-            <span class="btn-spinner hidden" style="width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; display: inline-block; animation: spin 1s linear infinite;"></span>
           </button>
         </form>
       </div>
@@ -120,6 +130,12 @@
       const submitBtn = document.getElementById('btn-update-submit');
 
       function switchState(stateEl) {
+        const currentActive = document.querySelector('.reset-state.active');
+        if (window.OxSkeletonReveal?.swapWithSkeletonReveal) {
+          window.OxSkeletonReveal.swapWithSkeletonReveal(currentActive, stateEl);
+          window.OxMagneticButton?.enhanceAll?.(stateEl);
+          return;
+        }
         document.querySelectorAll('.reset-state').forEach(el => el.classList.remove('active'));
         stateEl.classList.add('active');
       }
@@ -185,18 +201,27 @@
             return;
           }
 
-          submitBtn.disabled = true;
-          submitBtn.querySelector('.btn-text').style.opacity = '0.5';
-          submitBtn.querySelector('.btn-spinner').classList.remove('hidden');
+          if (window.OxSkeletonReveal?.setButtonLoading) {
+            window.OxSkeletonReveal.setButtonLoading(submitBtn, true);
+          } else {
+            submitBtn.disabled = true;
+            submitBtn.querySelector('.btn-text').style.opacity = '0.5';
+          }
 
           try {
             await window.originyxAuth.updatePassword(newPassword);
+            if (window.OxSkeletonReveal?.setButtonLoading) {
+              window.OxSkeletonReveal.setButtonLoading(submitBtn, false);
+            }
             switchState(stateSuccess);
           } catch (err) {
             showError(err.message || 'Failed to update password.');
-            submitBtn.disabled = false;
-            submitBtn.querySelector('.btn-text').style.opacity = '1';
-            submitBtn.querySelector('.btn-spinner').classList.add('hidden');
+            if (window.OxSkeletonReveal?.setButtonLoading) {
+              window.OxSkeletonReveal.setButtonLoading(submitBtn, false);
+            } else {
+              submitBtn.disabled = false;
+              submitBtn.querySelector('.btn-text').style.opacity = '1';
+            }
           }
         });
       }

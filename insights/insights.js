@@ -1,15 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('insightsGrid');
-    
+    const revealHost = document.getElementById('insights-skeleton-reveal');
+
     // In production, this should point to your Vercel URL
     const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:3000/api/v1' : '/api/v1';
 
     async function fetchInsights() {
-        showSkeletons();
+        if (revealHost) {
+            revealHost.loading = true;
+        }
         try {
             const response = await fetch(`${API_BASE}/content`);
             if (!response.ok) throw new Error('Failed to fetch');
-            
+
             const { data } = await response.json();
             renderGrid(data);
         } catch (error) {
@@ -21,24 +24,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p>There was a problem connecting to the content engine. Please try again later.</p>
                 </div>
             `;
+            finishReveal();
         }
     }
 
-    function showSkeletons() {
-        grid.innerHTML = Array(6).fill('').map(() => `
-            <div class="insight-card" style="pointer-events: none;">
-                <div class="image-wrapper skeleton"></div>
-                <div class="content">
-                    <div class="skeleton" style="height: 16px; width: 40%; margin-bottom: 1rem;"></div>
-                    <div class="skeleton" style="height: 24px; width: 90%; margin-bottom: 0.5rem;"></div>
-                    <div class="skeleton" style="height: 24px; width: 70%; margin-bottom: 1rem;"></div>
-                    <div class="skeleton" style="height: 60px; width: 100%; margin-bottom: 1rem;"></div>
-                    <div class="footer" style="border-top: none;">
-                        <div class="skeleton" style="height: 16px; width: 30%;"></div>
-                    </div>
-                </div>
-            </div>
-        `).join('');
+    function finishReveal() {
+        if (revealHost) {
+            requestAnimationFrame(() => {
+                revealHost.loading = false;
+                window.OxMagneticButton?.enhanceAll?.(grid);
+            });
+        } else {
+            window.OxMagneticButton?.enhanceAll?.(grid);
+        }
     }
 
     function renderGrid(data) {
@@ -50,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p style="font-size: 1.1rem; color: var(--text-on-glass-sub);">Check back soon for new articles.</p>
                 </div>
             `;
+            finishReveal();
             return;
         }
 
@@ -75,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
         `}).join('');
+        finishReveal();
     }
 
     // Initial load

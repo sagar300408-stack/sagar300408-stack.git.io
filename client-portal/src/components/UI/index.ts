@@ -15,3 +15,5 @@ export type {
   SkeletonRevealPhase,
   SkeletonRevealProps,
 } from './skeleton-reveal';
+
+export { useGlobalMotion } from './useGlobalMotion';

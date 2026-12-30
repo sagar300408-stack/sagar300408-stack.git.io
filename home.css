@@ -201,7 +201,7 @@ body.home-page {
   text-decoration: none !important;
   white-space: nowrap;
   box-shadow: 0 2px 8px rgba(255, 91, 26, 0.25);
-  transition: all 0.3s ease !important;
+  transition: transform var(--ox-duration-magnetic-return, 350ms) var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
   line-height: normal;
 }
 
@@ -2224,7 +2224,7 @@ body.home-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *:not(.ox-skeleton-reveal__content):not(.ox-skeleton-reveal__layer):not(.loader-screen):not(.ox-btn-skeleton):not(.ox-panel-handoff):not(.ox-panel-handoff__skeleton), ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

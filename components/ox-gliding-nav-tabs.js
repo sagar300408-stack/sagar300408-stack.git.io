@@ -530,4 +530,283 @@
   if (typeof customElements !== 'undefined' && !customElements.get('ox-gliding-nav-tabs')) {
     customElements.define('ox-gliding-nav-tabs', OxGlidingNavTabs);
   }
+
+  /* ========================================================================
+     GLOBAL EXISTING NAVBAR PILL GLIDE (#nav-links)
+     ======================================================================== */
+  const DESKTOP_MIN_WIDTH = 961;
+  const PILL_PAD_X = 9;
+  const PILL_PAD_Y = 6;
+  const attachedNavBars = new Set();
+
+  function getRouteLinks(navLinks) {
+    return Array.from(
+      navLinks.querySelectorAll(':scope > a:not(.nav-dashboard-btn):not(.nav-client-portal-btn)')
+    );
+  }
+
+  function resolveActiveRouteLink(routeLinks) {
+    for (let i = 0; i < routeLinks.length; i += 1) {
+      if (routeLinks[i].classList.contains('active')) {
+        return routeLinks[i];
+      }
+    }
+    return null;
+  }
+
+  function attachNavbarGlide(navLinks) {
+    if (!navLinks || navLinks._oxGlideController) {
+      navLinks?._oxGlideController?.measure({ instant: true });
+      return navLinks?._oxGlideController || null;
+    }
+
+    const routeLinksInitial = getRouteLinks(navLinks);
+    if (routeLinksInitial.length < 2) {
+      return null;
+    }
+
+    navLinks.classList.add('ox-nav-glide-ready');
+
+    let indicator = navLinks.querySelector(':scope > .ox-nav-glide__indicator');
+    if (!indicator) {
+      indicator = document.createElement('span');
+      indicator.className = 'ox-nav-glide__indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+      navLinks.insertBefore(indicator, navLinks.firstChild);
+    }
+
+    let hoveredLink = null;
+    let focusedLink = null;
+    let prevLeft = null;
+    let hasMeasured = false;
+    let resizeRaf = null;
+    let resizeObserver = null;
+    let activeObserver = null;
+
+    function isDesktopMode() {
+      return typeof window !== 'undefined' && window.innerWidth >= DESKTOP_MIN_WIDTH;
+    }
+
+    function measure(options = {}) {
+      const routeLinks = getRouteLinks(navLinks);
+      const activeLink = resolveActiveRouteLink(routeLinks);
+      const targetLink = hoveredLink || focusedLink || activeLink || null;
+
+      routeLinks.forEach((link) => {
+        if (targetLink && link === targetLink && isDesktopMode()) {
+          link.setAttribute('data-pill-target', 'true');
+        } else {
+          link.removeAttribute('data-pill-target');
+        }
+      });
+
+      if (!isDesktopMode() || !targetLink) {
+        indicator.style.opacity = '0';
+        prevLeft = null;
+        return;
+      }
+
+      const navRect = navLinks.getBoundingClientRect();
+      const linkRect = targetLink.getBoundingClientRect();
+      if (navRect.width === 0 || linkRect.width === 0) return;
+
+      const innerLeft = navRect.left + navLinks.clientLeft;
+      const innerRight = innerLeft + navLinks.clientWidth;
+      const innerTop = navRect.top + navLinks.clientTop;
+
+      const left = Math.round((linkRect.left - innerLeft - PILL_PAD_X) * 100) / 100;
+      const right = Math.round((innerRight - linkRect.right - PILL_PAD_X) * 100) / 100;
+      const top = Math.round((linkRect.top - innerTop - PILL_PAD_Y) * 100) / 100;
+      const height = Math.round((linkRect.height + PILL_PAD_Y * 2) * 100) / 100;
+
+      const wasHidden = prevLeft === null;
+      const isInstant = Boolean(options.instant) || !hasMeasured || wasHidden || prefersReducedMotion();
+
+      let direction = 'none';
+      if (!isInstant && prevLeft !== null) {
+        if (left > prevLeft + 0.5) direction = 'right';
+        else if (left < prevLeft - 0.5) direction = 'left';
+      }
+
+      if (isInstant) {
+        indicator.setAttribute('data-resizing', 'true');
+      } else {
+        indicator.removeAttribute('data-resizing');
+      }
+
+      indicator.setAttribute('data-direction', direction);
+      indicator.style.left = `${left}px`;
+      indicator.style.right = `${right}px`;
+      indicator.style.top = `${top}px`;
+      indicator.style.height = `${height}px`;
+      indicator.style.opacity = '1';
+
+      prevLeft = left;
+
+      if (!hasMeasured || isInstant) {
+        hasMeasured = true;
+        if (resizeRaf !== null) {
+          cancelAnimationFrame(resizeRaf);
+        }
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = null;
+          indicator.setAttribute('data-ready', 'true');
+          indicator.removeAttribute('data-resizing');
+        });
+      }
+    }
+
+    function setHoveredLink(nextLink) {
+      if (nextLink === hoveredLink) return;
+      hoveredLink = nextLink;
+      measure();
+    }
+
+    function hitTestRouteLink(clientX, clientY) {
+      const routeLinks = getRouteLinks(navLinks);
+      for (let i = 0; i < routeLinks.length; i += 1) {
+        const link = routeLinks[i];
+        const r = link.getBoundingClientRect();
+        if (
+          clientX >= r.left - (PILL_PAD_X + 1) &&
+          clientX <= r.right + (PILL_PAD_X + 1) &&
+          clientY >= r.top - (PILL_PAD_Y + 2) &&
+          clientY <= r.bottom + (PILL_PAD_Y + 2)
+        ) {
+          return link;
+        }
+      }
+      return null;
+    }
+
+    function onPointerMove(e) {
+      if (!isDesktopMode() || e.pointerType === 'touch') return;
+      const targetEl = e.target instanceof Element ? e.target : null;
+      if (targetEl && targetEl.closest('.nav-dashboard-btn, .nav-client-portal-btn, .nav-cta, .nav-profile-dropdown')) {
+        setHoveredLink(null);
+        return;
+      }
+      const directLink = targetEl?.closest(':scope > a:not(.nav-dashboard-btn):not(.nav-client-portal-btn)') || null;
+      const matched =
+        directLink && directLink.parentElement === navLinks
+          ? directLink
+          : hitTestRouteLink(e.clientX, e.clientY);
+      setHoveredLink(matched);
+    }
+
+    function onPointerLeave() {
+      setHoveredLink(null);
+    }
+
+    function onFocusIn(e) {
+      if (!isDesktopMode()) return;
+      const link = e.target instanceof Element ? e.target.closest('a') : null;
+      if (
+        link &&
+        link.parentElement === navLinks &&
+        !link.classList.contains('nav-dashboard-btn') &&
+        !link.classList.contains('nav-client-portal-btn')
+      ) {
+        focusedLink = link;
+        measure();
+      }
+    }
+
+    function onFocusOut(e) {
+      if (!navLinks.contains(e.relatedTarget)) {
+        focusedLink = null;
+        measure();
+      } else {
+        const nextLink = e.relatedTarget instanceof Element ? e.relatedTarget.closest('a') : null;
+        if (
+          !nextLink ||
+          nextLink.classList.contains('nav-dashboard-btn') ||
+          nextLink.classList.contains('nav-client-portal-btn')
+        ) {
+          focusedLink = null;
+          measure();
+        }
+      }
+    }
+
+    navLinks.addEventListener('pointermove', onPointerMove, { passive: true });
+    navLinks.addEventListener('pointerleave', onPointerLeave);
+    navLinks.addEventListener('focusin', onFocusIn);
+    navLinks.addEventListener('focusout', onFocusOut);
+
+    function onResize() {
+      measure({ instant: true });
+    }
+    window.addEventListener('resize', onResize, { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => measure({ instant: true }));
+      resizeObserver.observe(navLinks);
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+      activeObserver = new MutationObserver(() => {
+        measure();
+      });
+      activeObserver.observe(navLinks, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true,
+        childList: true,
+      });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => measure({ instant: true }));
+    }
+
+    measure({ instant: true });
+
+    const controller = {
+      navLinks,
+      measure,
+      destroy: () => {
+        navLinks.removeEventListener('pointermove', onPointerMove);
+        navLinks.removeEventListener('pointerleave', onPointerLeave);
+        navLinks.removeEventListener('focusin', onFocusIn);
+        navLinks.removeEventListener('focusout', onFocusOut);
+        window.removeEventListener('resize', onResize);
+        resizeObserver?.disconnect();
+        activeObserver?.disconnect();
+        attachedNavBars.delete(controller);
+        delete navLinks._oxGlideController;
+      },
+    };
+
+    navLinks._oxGlideController = controller;
+    attachedNavBars.add(controller);
+    return controller;
+  }
+
+  function enhanceAllNavbars(root = document) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('#nav-links, .navbar .nav-links').forEach((navLinks) => {
+      attachNavbarGlide(navLinks);
+    });
+  }
+
+  function syncAllNavbars(instant = false) {
+    attachedNavBars.forEach((ctrl) => ctrl.measure({ instant }));
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => enhanceAllNavbars());
+    } else {
+      enhanceAllNavbars();
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.OxGlidingNavTabs = {
+      attach: attachNavbarGlide,
+      enhanceAll: enhanceAllNavbars,
+      syncAll: syncAllNavbars,
+    };
+  }
 })();

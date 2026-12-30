@@ -67,6 +67,11 @@ class OxNavbar extends HTMLElement {
 
     // Re-bind navbar interactions since elements were freshly injected
     this.bindEvents();
+
+    if (typeof window !== 'undefined') {
+      window.OxGlidingNavTabs?.enhanceAll?.(this);
+      window.OxMagneticButton?.enhanceAll?.(this);
+    }
   }
 
   bindEvents() {

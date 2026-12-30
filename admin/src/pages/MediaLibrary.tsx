@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { AdminSkeletonBlock } from '../components/UI/Motion';
 import { Upload, Search, Copy, Trash2, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import { getOCEClient } from '../lib/sdk';
 import { useToast } from '../components/Layout/ToastProvider';
@@ -155,7 +156,7 @@ export default function MediaLibrary() {
             className="p-2 border border-border rounded-md hover:bg-surface-hover text-text-secondary transition-colors"
             title="Refresh"
           >
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={16} className={loading ? 'opacity-60' : ''} />
           </button>
           <input 
             type="file" 
@@ -204,10 +205,7 @@ export default function MediaLibrary() {
         )}
         
         {loading ? (
-          <div className="flex items-center justify-center h-64 text-text-muted gap-3">
-            <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-            Loading assets...
-          </div>
+          <AdminSkeletonBlock ariaLabel="Loading assets" rows={4} />
         ) : filteredFiles.length === 0 && Object.keys(uploadProgress).length === 0 ? (
           <div 
             onClick={handleUploadClick}

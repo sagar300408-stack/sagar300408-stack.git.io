@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AdminSkeletonBlock } from '../components/UI/Motion';
 import { NavLink } from 'react-router-dom';
 import {
   Users, TrendingUp, Target, Package, Layers,
@@ -175,9 +176,7 @@ export default function Overview() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#244235]" />
-      </div>
+      <AdminSkeletonBlock ariaLabel="Loading dashboard overview" rows={4} />
     );
   }
 

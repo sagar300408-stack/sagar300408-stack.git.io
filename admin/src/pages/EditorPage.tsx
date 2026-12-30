@@ -535,9 +535,9 @@ export default function EditorPage() {
                 <div className="relative rounded-xl overflow-hidden border border-border shadow-sm">
                   <img src={coverImage} alt="Uploading..." className="w-full h-64 object-cover opacity-60" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex items-center gap-2 bg-surface/90 px-4 py-2 rounded-full text-sm text-text-secondary">
-                      <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                    <div className="ox-skeleton-reveal__layer px-5 py-2.5 rounded-full text-xs text-white/80 font-medium" role="status" aria-label="Uploading">
                       Uploading...
+                      <div className="ox-skeleton-reveal__shimmer" aria-hidden="true" />
                     </div>
                   </div>
                 </div>

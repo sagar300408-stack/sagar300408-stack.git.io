@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AdminSkeletonBlock } from '../UI/Motion';
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -450,10 +451,7 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
                 </div>
                 <div className="max-h-96 overflow-y-auto">
                   {searchLoading && (
-                    <div className="flex items-center justify-center py-8 text-gray-400 text-sm">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#244235] mr-2" />
-                      Searching...
-                    </div>
+                    <div className="p-3"><AdminSkeletonBlock ariaLabel="Searching" rows={2} compact /></div>
                   )}
                   {!searchLoading && searchQuery && searchResults.length === 0 && (
                     <div className="py-8 text-center text-gray-400 text-sm">No results for "{searchQuery}"</div>

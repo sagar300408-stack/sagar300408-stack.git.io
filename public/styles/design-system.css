@@ -340,9 +340,47 @@ ox-magnetic-button {
   transition: transform var(--ox-duration-magnetic-return) var(--ox-ease-magnetic);
 }
 
+/* Global progressive-enhancement magnetic targets across existing buttons */
+.ox-magnetic-target > .ox-magnetic-btn__inner {
+  display: inherit;
+  flex-direction: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+  flex-wrap: inherit;
+  text-align: inherit;
+  width: 100%;
+  pointer-events: none;
+  transition: transform var(--ox-duration-magnetic-return) var(--ox-ease-magnetic);
+}
+
+.ox-magnetic-target {
+  transition-property: transform, color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--ox-duration-magnetic-return), 220ms, 220ms, 220ms, 220ms, 220ms;
+  transition-timing-function: var(--ox-ease-magnetic), ease, ease, ease, ease, ease;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .ox-magnetic-btn[data-magnetic-active='true'] .ox-magnetic-btn__inner {
-    transition: transform 110ms var(--ox-ease-magnetic);
+  .ox-magnetic-target,
+  .ox-magnetic-target > .ox-magnetic-btn__inner {
+    will-change: transform;
+  }
+
+  html body .ox-magnetic-target {
+    transition-property: transform, color, background-color, border-color, box-shadow, opacity !important;
+    transition-duration: var(--ox-duration-magnetic-return, 350ms), 220ms, 220ms, 220ms, 220ms, 220ms !important;
+    transition-timing-function: var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)), ease, ease, ease, ease, ease !important;
+  }
+
+  .ox-magnetic-btn[data-magnetic-active='true'],
+  html body .ox-magnetic-target[data-magnetic-active='true'] {
+    transition-duration: 90ms, 220ms, 220ms, 220ms, 220ms, 220ms !important;
+    transition-timing-function: var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)), ease, ease, ease, ease, ease !important;
+  }
+
+  .ox-magnetic-btn[data-magnetic-active='true'] .ox-magnetic-btn__inner,
+  .ox-magnetic-target[data-magnetic-active='true'] > .ox-magnetic-btn__inner {
+    transition: transform 90ms var(--ox-ease-magnetic);
     will-change: transform;
   }
 }
@@ -351,7 +389,11 @@ ox-magnetic-button {
   .ox-magnetic-btn,
   .ox-magnetic-btn__inner,
   .ox-magnetic-btn[data-magnetic-active='true'],
-  .ox-magnetic-btn[data-magnetic-active='true'] .ox-magnetic-btn__inner {
+  .ox-magnetic-btn[data-magnetic-active='true'] .ox-magnetic-btn__inner,
+  .ox-magnetic-target,
+  .ox-magnetic-target > .ox-magnetic-btn__inner,
+  .ox-magnetic-target[data-magnetic-active='true'],
+  .ox-magnetic-target[data-magnetic-active='true'] > .ox-magnetic-btn__inner {
     transform: none !important;
     transition: var(--ox-transition-colors) !important;
     will-change: auto !important;
@@ -636,6 +678,11 @@ ox-skeleton-reveal {
 .ox-skeleton-reveal {
   position: relative;
   display: block;
+  overflow: visible;
+}
+
+.ox-skeleton-reveal[data-state='loading'],
+.ox-skeleton-reveal[data-state='revealing'] {
   overflow: hidden;
 }
 
@@ -670,6 +717,12 @@ ox-skeleton-reveal {
   overflow: hidden;
 }
 
+.ox-skeleton-reveal__layer--seamless {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+}
+
 .ox-skeleton-reveal__layer--overlay {
   position: absolute;
   inset: 0;
@@ -680,6 +733,20 @@ ox-skeleton-reveal {
   inset: 0;
   pointer-events: none;
   animation: ox-skeleton-wipe-out var(--ox-duration-reveal) var(--ox-ease-magnetic) both;
+}
+
+/* Synchronized shimmer beam rides directly across the clip-path reveal boundary */
+.ox-skeleton-reveal[data-state='revealing']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -50%;
+  width: 100%;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--ox-skeleton-shimmer);
+  animation: ox-shimmer-wipe-beam var(--ox-duration-reveal) var(--ox-ease-magnetic) both;
 }
 
 .ox-skeleton-reveal__shimmer {
@@ -742,12 +809,26 @@ ox-skeleton-reveal {
 
 @keyframes ox-shimmer-reveal-sweep {
   0% {
-    transform: translateX(-100%);
+    transform: translateX(-50%);
     opacity: 1;
   }
   100% {
+    transform: translateX(50%);
+    opacity: 0.45;
+  }
+}
+
+@keyframes ox-shimmer-wipe-beam {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
     transform: translateX(100%);
-    opacity: 0.35;
+    opacity: 0;
   }
 }
 
@@ -788,19 +869,190 @@ ox-skeleton-reveal {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ox-skeleton-reveal[data-state='revealing']::after,
   .ox-skeleton-reveal__shimmer,
   .ox-skeleton-reveal[data-state='revealing'] .ox-skeleton-reveal__shimmer {
     animation: none !important;
-    display: none;
+    display: none !important;
   }
 
   .ox-skeleton-reveal[data-state='revealing'] .ox-skeleton-reveal__content {
     clip-path: none !important;
-    animation: ox-fade-in-reduced 220ms ease both;
+    animation: ox-fade-in-reduced 220ms ease both !important;
   }
 
   .ox-skeleton-reveal[data-state='revealing'] .ox-skeleton-reveal__layer {
     clip-path: none !important;
-    animation: ox-fade-out-reduced 220ms ease both;
+    animation: ox-fade-out-reduced 220ms ease both !important;
+  }
+}
+
+/* ==========================================================================
+   GLOBAL TOP NAVIGATION BAR GLIDING PILL (#nav-links on desktop > 960px)
+   ========================================================================== */
+
+@media (min-width: 961px) {
+  .nav-links.ox-nav-glide-ready {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .nav-links.ox-nav-glide-ready > .ox-nav-glide__indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 36px;
+    z-index: 0;
+    border-radius: var(--ox-radius-pill);
+    background-color: var(--ox-surface-hover);
+    border: var(--ox-border-hairline);
+    box-shadow: var(--ox-inset-highlight);
+    pointer-events: none;
+    opacity: 0;
+    transition-property: left, right, top, height, opacity;
+    transition-duration: 0ms, 0ms, 0ms, 0ms, 150ms;
+    transition-timing-function: var(--ox-ease-glide);
+  }
+
+  .nav-links.ox-nav-glide-ready > .ox-nav-glide__indicator[data-ready='true'][data-direction='right'] {
+    transition-duration:
+      var(--ox-duration-glide-trail),
+      var(--ox-duration-glide-lead),
+      150ms,
+      150ms,
+      150ms;
+  }
+
+  .nav-links.ox-nav-glide-ready > .ox-nav-glide__indicator[data-ready='true'][data-direction='left'] {
+    transition-duration:
+      var(--ox-duration-glide-lead),
+      var(--ox-duration-glide-trail),
+      150ms,
+      150ms,
+      150ms;
+  }
+
+  .nav-links.ox-nav-glide-ready > .ox-nav-glide__indicator[data-ready='true'][data-direction='none'] {
+    transition-duration: 220ms, 220ms, 150ms, 150ms, 150ms;
+  }
+
+  .nav-links.ox-nav-glide-ready > .ox-nav-glide__indicator[data-resizing='true'] {
+    transition-duration: 0ms, 0ms, 0ms, 0ms, 150ms !important;
+  }
+
+  .nav-links.ox-nav-glide-ready > a:not(.nav-dashboard-btn):not(.nav-client-portal-btn) {
+    position: relative;
+    z-index: 1;
+    transition: color 180ms ease;
+  }
+
+  .nav-links.ox-nav-glide-ready > a:not(.nav-dashboard-btn):not(.nav-client-portal-btn)::after {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  html body .navbar #nav-links.ox-nav-glide-ready > a:not(.nav-dashboard-btn):not(.nav-client-portal-btn)[data-pill-target='true'],
+  html body ox-navbar .navbar #nav-links.ox-nav-glide-ready > a:not(.nav-dashboard-btn):not(.nav-client-portal-btn)[data-pill-target='true'] {
+    color: var(--ox-text-primary, #FAFAFA) !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-links > .ox-nav-glide__indicator {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links.ox-nav-glide-ready > .ox-nav-glide__indicator {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* ==========================================================================
+   SHARED BUTTON SKELETON OVERLAY & PANEL HANDOFF (Website + Portal + Admin)
+   ========================================================================== */
+
+button[data-loading='true'],
+button:has(.ox-btn-skeleton),
+.form-submit-btn[data-loading='true'] {
+  position: relative;
+  overflow: hidden;
+}
+
+.ox-btn-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ox-skeleton-base, #141417);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ox-btn-skeleton__bar {
+  width: 58%;
+  height: 11px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.ox-btn-skeleton__shimmer {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  transform: translateX(-100%);
+  animation: ox-shimmer-sweep 1.35s ease-in-out infinite;
+}
+
+.ox-btn-skeleton.is-revealing {
+  animation: ox-skeleton-wipe-out var(--ox-duration-reveal, 400ms) var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.ox-btn-skeleton.is-revealing .ox-btn-skeleton__shimmer {
+  animation: ox-shimmer-reveal-sweep var(--ox-duration-reveal, 400ms) var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.ox-btn-text-revealing {
+  animation: ox-reveal-wipe var(--ox-duration-reveal, 400ms) var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.ox-panel-handoff {
+  animation: ox-reveal-wipe var(--ox-duration-reveal, 400ms) var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.ox-panel-handoff__skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background-color: var(--ox-skeleton-base, #141417);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--ox-radius-card, 14px);
+  overflow: hidden;
+  pointer-events: none;
+  animation: ox-skeleton-wipe-out var(--ox-duration-reveal, 400ms) var(--ox-ease-magnetic, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ox-btn-skeleton__shimmer {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .ox-btn-skeleton.is-revealing,
+  .ox-panel-handoff__skeleton {
+    clip-path: none !important;
+    animation: ox-fade-out-reduced 220ms ease both !important;
+  }
+
+  .ox-btn-text-revealing,
+  .ox-panel-handoff {
+    clip-path: none !important;
+    animation: ox-fade-in-reduced 220ms ease both !important;
   }
 }

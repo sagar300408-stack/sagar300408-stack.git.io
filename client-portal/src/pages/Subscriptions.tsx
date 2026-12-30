@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { getOCEClient } from '../lib/sdk';
 import { CreditCard, ArrowRight } from 'lucide-react';
+import { SkeletonReveal } from '../components/UI';
 
 interface SubscriptionItem {
   id: string;
@@ -85,16 +86,30 @@ export default function Subscriptions() {
     loadSubscriptions();
   }, [user]);
 
-  if (loading) {
-    return (
-      <div style={{ padding: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ fontSize: '14px', color: '#787875' }}>Loading subscription records…</p>
+  const subscriptionsSkeleton = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }} aria-hidden="true">
+      <div style={{ height: 64, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="ox-skeleton-default__line" style={{ width: 240, height: 26 }} />
+        <div className="ox-skeleton-default__line" style={{ width: 400, height: 14 }} />
       </div>
-    );
-  }
+      <div className="ox-skeleton-block" style={{ height: 260, padding: 24, border: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="ox-skeleton-default__line" style={{ width: '92%', height: 18 }} />
+        <div className="ox-skeleton-default__line" style={{ width: '88%', height: 16 }} />
+        <div className="ox-skeleton-default__line" style={{ width: '84%', height: 16 }} />
+      </div>
+    </div>
+  );
 
   return (
     <div style={{ padding: '32px 40px', maxWidth: '1440px', margin: '0 auto', boxSizing: 'border-box' }}>
+      <SkeletonReveal
+        loading={loading}
+        durationMs={400}
+        skeletonClassName="ox-skeleton-reveal__layer--seamless"
+        skeleton={subscriptionsSkeleton}
+        ariaLabel="Loading subscription records"
+      >
+      <div>
       {/* ─── Header ─── */}
       <div style={{ marginBottom: '32px' }}>
         <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#1c1c1c', margin: '0 0 8px 0', letterSpacing: '-0.02em' }}>
@@ -204,6 +219,8 @@ export default function Subscriptions() {
           </NavLink>
         </div>
       )}
+      </div>
+      </SkeletonReveal>
     </div>
   );
 }

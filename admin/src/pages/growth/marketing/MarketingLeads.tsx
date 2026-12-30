@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminSkeletonBlock } from '../../../components/UI/Motion';
 import { NavLink, useSearchParams } from 'react-router-dom';
 import {
   Users, Search, ArrowRight, ExternalLink
@@ -236,10 +237,7 @@ export default function MarketingLeads() {
         {/* Leads Table */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
           {loading ? (
-            <div className="flex items-center justify-center h-48 text-gray-400 text-xs">
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#244235] mr-2" />
-              Connecting to CRM leads…
-            </div>
+            <AdminSkeletonBlock ariaLabel="Connecting to CRM leads" rows={4} />
           ) : filteredLeads.length === 0 ? (
             <GrowthEmptyState
               icon={Users}

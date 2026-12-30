@@ -1,4 +1,5 @@
 import { Activity, Clock } from 'lucide-react';
+import { AdminSkeletonBlock } from '../UI/Motion';
 import type { GrowthActivityItem } from '../../lib/sdk';
 import GrowthEmptyState from './GrowthEmptyState';
 
@@ -47,10 +48,7 @@ export default function GrowthActivityFeed({
       </div>
 
       {loading ? (
-        <div className="py-12 flex flex-col items-center justify-center text-gray-400 gap-2">
-          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#244235]" />
-          <p className="text-xs">Loading activity stream…</p>
-        </div>
+        <AdminSkeletonBlock ariaLabel="Loading activity stream" rows={3} compact />
       ) : activities.length === 0 ? (
         <GrowthEmptyState
           icon={Activity}

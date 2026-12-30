@@ -1,5 +1,6 @@
 /* Import explicit design token classes to ensure styles load even
    when Tailwind token utilities are missing in production. */
+@import "../../styles/design-system.css";
 @import "./tokens.css";
 @import "tailwindcss";
 @config "../tailwind.config.js";

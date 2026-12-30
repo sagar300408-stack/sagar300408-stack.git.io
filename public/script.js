@@ -131,26 +131,64 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Loading Screen ---------- */
   const loader = document.getElementById('loader');
   let revealInitialized = false;
-  
-  function hideLoader() {
-    if (loader && !loader.classList.contains('hidden')) {
-      loader.classList.add('hidden');
-      document.body.classList.remove('loading');
+
+  function setFormButtonLoading(submitBtn, isLoading) {
+    if (!submitBtn) return;
+    if (window.OxSkeletonReveal?.setButtonLoading) {
+      window.OxSkeletonReveal.setButtonLoading(submitBtn, isLoading);
+      return;
     }
+    const btnText = submitBtn.querySelector('.btn-text');
+    submitBtn.disabled = Boolean(isLoading);
+    if (btnText) btnText.style.opacity = isLoading ? '0.5' : '1';
+  }
+
+  function revealSuccessPanel(formEl, successEl) {
+    if (window.OxSkeletonReveal?.swapWithSkeletonReveal) {
+      if (formEl) formEl.classList.add('hidden');
+      if (successEl) successEl.classList.remove('hidden');
+      window.OxSkeletonReveal.swapWithSkeletonReveal(formEl, successEl);
+      window.OxMagneticButton?.enhanceAll?.(successEl);
+      return;
+    }
+    if (formEl) {
+      formEl.classList.add('hidden');
+      formEl.style.display = 'none';
+    }
+    if (successEl) {
+      successEl.classList.remove('hidden');
+      successEl.style.display = 'flex';
+    }
+  }
+
+  function hideLoader() {
     if (!revealInitialized) {
       revealInitialized = true;
       initReveal();
     }
+    if (loader && !loader.classList.contains('hidden')) {
+      if (window.OxSkeletonReveal?.revealPageLoader) {
+        window.OxSkeletonReveal.revealPageLoader(loader);
+      } else {
+        loader.classList.add('hidden');
+        document.body.classList.remove('loading');
+      }
+    } else {
+      document.body.classList.remove('loading');
+    }
   }
 
   if (loader) {
-    // Trigger when window fully loads
-    window.addEventListener('load', () => {
-      setTimeout(hideLoader, 1500); // Premium delay to show transition
-    });
+    if (document.readyState === 'complete') {
+      setTimeout(hideLoader, 120);
+    } else {
+      window.addEventListener('load', () => {
+        setTimeout(hideLoader, 120);
+      });
+    }
 
-    // Fallback — dismiss loader after 3s max to prevent lockup
-    setTimeout(hideLoader, 3000);
+    // Fallback — dismiss loader cleanly within 650ms max so slow external CDNs never stall reveal
+    setTimeout(hideLoader, 650);
   } else {
     // No loader present — initialize reveal immediately!
     document.body.classList.remove('loading');
@@ -193,15 +231,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const navLinks = document.querySelectorAll('.nav-links a:not(.nav-cta)');
+    let activeChanged = false;
     navLinks.forEach(link => {
       const href = link.getAttribute('href');
       if (href && href.startsWith('#')) {
-        link.classList.remove('active');
-        if (href === `#${current}`) {
-          link.classList.add('active');
+        const shouldBeActive = href === `#${current}`;
+        if (link.classList.contains('active') !== shouldBeActive) {
+          link.classList.toggle('active', shouldBeActive);
+          activeChanged = true;
         }
       }
     });
+    if (activeChanged) {
+      window.OxGlidingNavTabs?.syncAll?.();
+    }
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -977,9 +1020,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
       }
 
       // Enter loading state
-      submitBtn.disabled = true;
-      if (btnText) btnText.style.opacity = '0.5';
-      if (btnSpinner) btnSpinner.classList.remove('hidden');
+      setFormButtonLoading(submitBtn, true);
 
       try {
         if (isSignUp) {
@@ -1013,9 +1054,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
           showAuthError(err.message || 'An error occurred during authentication.');
         }
       } finally {
-        submitBtn.disabled = false;
-        if (btnText) btnText.style.opacity = '1';
-        if (btnSpinner) btnSpinner.classList.add('hidden');
+        setFormButtonLoading(submitBtn, false);
       }
     });
   }
@@ -1094,9 +1133,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
       }
 
       // Enter loading state
-      submitBtn.disabled = true;
-      if (btnText) btnText.style.opacity = '0.5';
-      if (btnSpinner) btnSpinner.classList.remove('hidden');
+      setFormButtonLoading(submitBtn, true);
 
       try {
         await window.originyxAuth.resetPassword(email);
@@ -1111,9 +1148,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
           showAuthSuccess('If an account exists for this email, a password reset link has been sent.');
         }
       } finally {
-        submitBtn.disabled = false;
-        if (btnText) btnText.style.opacity = '1';
-        if (btnSpinner) btnSpinner.classList.add('hidden');
+        setFormButtonLoading(submitBtn, false);
       }
     });
   }
@@ -1147,9 +1182,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
       }
 
       // Enter loading state
-      submitBtn.disabled = true;
-      if (btnText) btnText.style.opacity = '0.5';
-      if (btnSpinner) btnSpinner.classList.remove('hidden');
+      setFormButtonLoading(submitBtn, true);
 
       try {
         await window.originyxAuth.updatePassword(newPassword);
@@ -1166,9 +1199,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
         console.error('Update password action error:', err);
         showAuthError(err.message || 'Failed to update password.');
       } finally {
-        submitBtn.disabled = false;
-        if (btnText) btnText.style.opacity = '1';
-        if (btnSpinner) btnSpinner.classList.add('hidden');
+        setFormButtonLoading(submitBtn, false);
       }
     });
   }
@@ -1197,9 +1228,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
       const token = window.originyxAuth.session.access_token;
 
       // Enter loading state
-      submitBtn.disabled = true;
-      if (btnText) btnText.style.opacity = '0.5';
-      if (btnSpinner) btnSpinner.classList.remove('hidden');
+      setFormButtonLoading(submitBtn, true);
 
       const formData = new FormData(projectRequestForm);
       const payload = {};
@@ -1222,12 +1251,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
         const result = await response.json();
 
         if (response.ok && result.success) {
-          projectRequestForm.classList.add('hidden');
-          projectRequestForm.style.display = 'none';
-          if (successState) {
-            successState.classList.remove('hidden');
-            successState.style.display = 'flex';
-          }
+          revealSuccessPanel(projectRequestForm, successState);
         } else {
           alert(result.error || 'Failed to submit request. Please try again.');
         }
@@ -1235,9 +1259,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
         console.error('Error submitting project request:', err);
         alert('A network error occurred. Please verify your connection and try again.');
       } finally {
-        submitBtn.disabled = false;
-        if (btnText) btnText.style.opacity = '1';
-        if (btnSpinner) btnSpinner.classList.add('hidden');
+        setFormButtonLoading(submitBtn, false);
       }
     });
   });
@@ -1433,9 +1455,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
       if (!await requireAuthentication(action, () => form.requestSubmit())) return;
 
       // Enter loading state
-      if (submitBtn) submitBtn.disabled = true;
-      if (btnText) btnText.style.opacity = '0.5';
-      if (btnSpinner) btnSpinner.classList.remove('hidden');
+      setFormButtonLoading(submitBtn, true);
 
       // Retrieve form values
       const formData = new FormData(form);
@@ -1465,13 +1485,8 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
         const result = await response.json();
 
         if (response.ok && result.success) {
-          // Success workflow
-          form.classList.add('hidden');
-          form.style.display = 'none';
-          if (successState) {
-            successState.classList.remove('hidden');
-            successState.style.display = 'flex';
-          }
+          // Success workflow via SkeletonReveal handoff
+          revealSuccessPanel(form, successState);
         } else {
           // Failure workflow
           alert(result.error || 'Failed to submit request. Please try again or email Sagar directly.');
@@ -1481,9 +1496,7 @@ document.querySelectorAll('.modal-success-close').forEach(btn =>
         alert('A network error occurred. Please verify your connection and try again.');
       } finally {
         // Exit loading state
-        if (submitBtn) submitBtn.disabled = false;
-        if (btnText) btnText.style.opacity = '1';
-        if (btnSpinner) btnSpinner.classList.add('hidden');
+        setFormButtonLoading(submitBtn, false);
       }
     });
   });

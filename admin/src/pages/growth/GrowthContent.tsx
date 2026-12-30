@@ -162,7 +162,7 @@ export default function GrowthContent() {
               className="p-2 text-gray-500 hover:text-gray-900 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
               title="Refresh"
             >
-              <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+              <RefreshCw size={14} className={refreshing ? 'opacity-60' : ''} />
             </button>
             <button
               onClick={() => {
