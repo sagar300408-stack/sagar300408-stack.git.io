@@ -1,0 +1,955 @@
+/* ==========================================================================
+   ORIGINYX PHASE 2 — HUNTEROS ENGAGE DARK PUBLIC THEME & LAYOUT
+   Built exclusively on tokens from ./styles/design-system.css.
+   Loaded after styles.css only on / and /projects/hunteros-engage/ so
+   unrelated legacy routes, portals, and admin apps remain unaffected.
+   ========================================================================== */
+
+body.ox-public-dark {
+  background-color: var(--ox-canvas);
+  color: var(--ox-text-primary);
+  font-family: var(--ox-font-sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+.ox-main {
+  position: relative;
+  width: 100%;
+  background-color: var(--ox-canvas);
+}
+
+.ox-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.ox-section {
+  padding: 4.5rem 0;
+  border-top: var(--ox-border-hairline);
+}
+
+.ox-section--hero {
+  padding: 3.5rem 0 4.5rem;
+  border-top: none;
+}
+
+@media (min-width: 768px) {
+  .ox-container {
+    padding: 0 2rem;
+  }
+
+  .ox-section {
+    padding: var(--ox-section-space-desktop) 0;
+  }
+
+  .ox-section--hero {
+    padding: 5.5rem 0 6.5rem;
+  }
+}
+
+/* Sticky top navigation bar using Phase 1 GlidingNavTabs (exact height reservation = 0 CLS) */
+.ox-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  min-height: 71px;
+  background-color: rgba(10, 10, 10, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: var(--ox-border-hairline);
+}
+
+.ox-theme-dark .ox-gliding-header {
+  min-height: 70px;
+  border-bottom: none;
+}
+
+.ox-theme-dark .ox-gliding-header__inner {
+  min-height: 70px;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.ox-theme-dark .ox-gliding-header__logo-img {
+  filter: brightness(0) invert(1) opacity(0.92);
+}
+
+/* Prevent pre-upgrade FOUC / CLS before defer Web Component scripts execute */
+ox-skeleton-reveal:not(:defined) {
+  display: block;
+  position: relative;
+}
+
+ox-skeleton-reveal[loading]:not(:defined) > :not([slot='skeleton']) {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+ox-skeleton-reveal:not([loading]):not(:defined) > [slot='skeleton'] {
+  display: none;
+}
+
+ox-magnetic-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--ox-radius-control);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--ox-accent);
+  color: var(--ox-text-primary);
+  font-family: var(--ox-font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+ox-magnetic-button[size='lg']:not(:defined) {
+  min-height: 46px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9375rem;
+}
+
+ox-magnetic-button[pill]:not(:defined) {
+  border-radius: var(--ox-radius-pill);
+}
+
+ox-magnetic-button[variant='secondary']:not(:defined) {
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline);
+}
+
+/* Typography & Labels */
+.ox-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--ox-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ox-text-secondary);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--ox-radius-pill);
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline);
+  box-shadow: var(--ox-inset-highlight);
+}
+
+.ox-kicker__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ox-radius-pill);
+  background-color: var(--ox-accent);
+  flex-shrink: 0;
+}
+
+.ox-theme-dark .ox-hero-title {
+  font-family: var(--ox-font-sans);
+  font-size: var(--ox-text-h1);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: var(--ox-h1-tracking);
+  color: var(--ox-text-primary);
+  margin: 1.25rem 0 1.25rem;
+}
+
+.ox-hero-subtitle {
+  font-size: clamp(1rem, 1.4vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--ox-text-secondary);
+  max-width: 58ch;
+  margin-bottom: 1.75rem;
+}
+
+.ox-section-header {
+  max-width: 680px;
+  margin-bottom: 2.75rem;
+}
+
+.ox-section-title {
+  margin-top: 0.875rem;
+  margin-bottom: 0.75rem;
+}
+
+.ox-section-lead {
+  font-size: var(--ox-text-body);
+  color: var(--ox-text-secondary);
+  line-height: 1.7;
+}
+
+/* Surfaces & Cards */
+.ox-surface-card {
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-card);
+  box-shadow: var(--ox-inset-highlight);
+  padding: 1.5rem;
+  transition: var(--ox-transition-colors);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ox-surface-card:hover {
+    border: var(--ox-border-hairline-hover);
+    background-color: var(--ox-surface-hover);
+  }
+}
+
+/* Hero Grid */
+.ox-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .ox-hero-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 3.5rem;
+    align-items: center;
+  }
+}
+
+.ox-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ox-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--ox-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.5rem 0.25rem;
+  border-radius: var(--ox-radius-control);
+  transition: var(--ox-transition-colors);
+}
+
+.ox-text-link:hover {
+  color: var(--ox-text-primary);
+}
+
+.ox-offer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.25rem;
+  border-top: var(--ox-border-hairline);
+  font-size: 0.875rem;
+  color: var(--ox-text-secondary);
+}
+
+.ox-offer-strip__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.ox-offer-price {
+  font-family: var(--ox-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ox-accent);
+}
+
+.ox-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* HunterOS Preview Card & Progression Log (SkeletonReveal geometry match) */
+.ox-preview-card {
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-card-lg);
+  box-shadow: var(--ox-inset-highlight);
+  padding: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .ox-preview-card {
+    padding: 1.5rem;
+  }
+}
+
+.ox-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: var(--ox-border-hairline);
+  flex-wrap: wrap;
+}
+
+.ox-preview-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ox-text-primary);
+}
+
+.ox-preview-tag {
+  font-family: var(--ox-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ox-text-muted);
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--ox-radius-pill);
+  border: var(--ox-border-hairline);
+  background-color: var(--ox-canvas);
+}
+
+.ox-preview-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ox-preview-step {
+  background-color: var(--ox-canvas);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-card);
+  padding: 0.875rem 1rem;
+}
+
+.ox-preview-step--active {
+  border-color: rgba(37, 99, 235, 0.35);
+  background-color: var(--ox-accent-tint);
+}
+
+.ox-preview-step__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.ox-preview-step__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ox-text-primary);
+}
+
+.ox-preview-step__time {
+  font-family: var(--ox-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--ox-text-muted);
+}
+
+.ox-preview-step__detail {
+  font-size: 0.8125rem;
+  color: var(--ox-text-secondary);
+  line-height: 1.5;
+}
+
+.ox-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--ox-radius-pill);
+  flex-shrink: 0;
+}
+
+.ox-status-dot--pending {
+  background-color: var(--ox-pending);
+}
+
+.ox-status-dot--accent {
+  background-color: var(--ox-accent);
+}
+
+.ox-status-dot--success {
+  background-color: var(--ox-success);
+}
+
+.ox-status-pill {
+  font-family: var(--ox-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--ox-radius-pill);
+}
+
+.ox-status-pill--pending {
+  color: var(--ox-pending);
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.ox-status-pill--accent {
+  color: #60a5fa;
+  background-color: var(--ox-accent-tint);
+}
+
+.ox-status-pill--success {
+  color: var(--ox-success);
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.ox-preview-arrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+  font-family: var(--ox-font-mono);
+  font-size: 0.75rem;
+  color: var(--ox-text-muted);
+}
+
+.ox-preview-footnote {
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: var(--ox-border-hairline);
+  font-size: 0.75rem;
+  color: var(--ox-text-muted);
+  line-height: 1.5;
+}
+
+/* Skeleton geometry mirror for zero-CLS reveal (same classes & box model) */
+.ox-preview-card--skeleton {
+  pointer-events: none;
+  user-select: none;
+}
+
+.ox-skeleton-ghost {
+  color: transparent !important;
+  background-color: var(--ox-skeleton-base) !important;
+  border-color: var(--ox-border-subtle-color) !important;
+  border-radius: 6px;
+}
+
+.ox-skeleton-step-ghost {
+  background-color: var(--ox-skeleton-base);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-card);
+  padding: 0.875rem 1rem;
+}
+
+.ox-skeleton-pill {
+  color: transparent !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: transparent !important;
+}
+
+.ox-skeleton-line {
+  display: inline-block;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: transparent !important;
+}
+
+.ox-skeleton-auth {
+  min-width: 190px;
+  height: 32px;
+  border-radius: var(--ox-radius-control);
+  background-color: var(--ox-skeleton-base);
+  border: var(--ox-border-hairline);
+}
+
+/* Grids */
+.ox-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .ox-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.ox-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .ox-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.ox-step-num {
+  font-family: var(--ox-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ox-accent);
+  margin-bottom: 0.75rem;
+}
+
+.ox-card-title {
+  font-size: var(--ox-text-h3);
+  font-weight: 600;
+  color: var(--ox-text-primary);
+  margin-bottom: 0.625rem;
+}
+
+.ox-card-body {
+  font-size: 0.9375rem;
+  color: var(--ox-text-secondary);
+  line-height: 1.65;
+}
+
+.ox-card-note {
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: var(--ox-border-hairline);
+  font-size: 0.8125rem;
+  color: var(--ox-text-muted);
+  line-height: 1.5;
+}
+
+/* Pricing Split Layout */
+.ox-pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .ox-pricing-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 2rem;
+  }
+}
+
+.ox-price-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem;
+  background-color: var(--ox-surface);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  border-radius: var(--ox-radius-card-lg);
+  box-shadow: var(--ox-inset-highlight);
+}
+
+.ox-price-amount {
+  font-family: var(--ox-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ox-text-primary);
+  line-height: 1.1;
+}
+
+.ox-price-period {
+  font-family: var(--ox-font-mono);
+  font-size: 0.9375rem;
+  color: var(--ox-text-secondary);
+  font-weight: 400;
+}
+
+.ox-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.ox-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  color: var(--ox-text-secondary);
+  line-height: 1.5;
+}
+
+.ox-check-list li::before {
+  content: '—';
+  color: var(--ox-accent);
+  font-family: var(--ox-font-mono);
+  flex-shrink: 0;
+}
+
+/* Data Table (Product Page Spec / Comparison) */
+.ox-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-card);
+  background-color: var(--ox-surface);
+}
+
+.ox-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 560px;
+}
+
+.ox-table th,
+.ox-table td {
+  padding: 0.875rem 1.125rem;
+  border-bottom: var(--ox-border-hairline);
+  font-size: 0.875rem;
+  vertical-align: top;
+}
+
+.ox-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ox-table th {
+  font-family: var(--ox-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ox-text-muted);
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.ox-table td:first-child {
+  color: var(--ox-text-primary);
+  font-weight: 500;
+}
+
+.ox-table td {
+  color: var(--ox-text-secondary);
+}
+
+/* HunterOS Engage Product Showcase Image */
+.ox-product-visual {
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-card-lg);
+  overflow: hidden;
+  box-shadow: var(--ox-inset-highlight);
+}
+
+.ox-product-visual img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Badge Row */
+.ox-badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ox-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.6875rem;
+  font-family: var(--ox-font-mono);
+  font-size: 0.75rem;
+  color: var(--ox-text-secondary);
+  background-color: var(--ox-canvas);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-pill);
+}
+
+/* Footer */
+.ox-public-footer {
+  border-top: var(--ox-border-hairline);
+  background-color: var(--ox-canvas);
+  padding: 3rem 0 2.5rem;
+}
+
+.ox-footer-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  justify-content: space-between;
+  padding-bottom: 1.75rem;
+  border-bottom: var(--ox-border-hairline);
+}
+
+@media (min-width: 768px) {
+  .ox-footer-top {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.ox-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ox-footer-brand__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ox-text-primary);
+  letter-spacing: 0.04em;
+}
+
+.ox-footer-brand__mail {
+  font-family: var(--ox-font-mono);
+  font-size: 0.8125rem;
+  color: var(--ox-text-secondary);
+  text-decoration: none;
+}
+
+.ox-footer-brand__mail:hover {
+  color: var(--ox-text-primary);
+}
+
+.ox-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.ox-footer-nav a {
+  font-size: 0.875rem;
+  color: var(--ox-text-secondary);
+  text-decoration: none;
+  transition: var(--ox-transition-colors);
+}
+
+.ox-footer-nav a:hover {
+  color: var(--ox-text-primary);
+}
+
+.ox-footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+  .ox-footer-bottom {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.ox-footer-copy {
+  font-size: 0.8125rem;
+  color: var(--ox-text-muted);
+}
+
+/* Subtle Customer Portal / Auth Utility inside Footer */
+.ox-auth-utility {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  min-height: 32px;
+}
+
+.ox-auth-utility__link {
+  font-size: 0.8125rem;
+  color: var(--ox-text-muted);
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--ox-radius-control);
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--ox-transition-colors);
+}
+
+.ox-auth-utility__link:hover {
+  color: var(--ox-text-primary);
+}
+
+.ox-auth-utility .nav-profile-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.ox-auth-utility .nav-profile-trigger {
+  color: var(--ox-text-secondary);
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--ox-radius-control);
+  border: var(--ox-border-hairline);
+  background-color: var(--ox-surface);
+}
+
+.ox-auth-utility .dropdown-menu {
+  bottom: calc(100% + 0.5rem);
+  top: auto;
+  right: 0;
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline-hover);
+  border-radius: var(--ox-radius-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.ox-auth-utility .dropdown-item {
+  color: var(--ox-text-secondary);
+}
+
+.ox-auth-utility .dropdown-item:hover {
+  color: var(--ox-text-primary);
+  background-color: var(--ox-surface-hover);
+}
+
+/* Dark Theme Overrides for Shared Modals, Form Controls, & Buttons */
+.ox-theme-dark .btn {
+  border-radius: var(--ox-radius-pill);
+  font-family: var(--ox-font-sans);
+  transition: var(--ox-transition-colors);
+}
+
+.ox-theme-dark .btn-primary {
+  background-color: var(--ox-accent);
+  color: var(--ox-text-primary);
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ox-theme-dark .btn-primary:hover {
+  background-color: var(--ox-accent-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.ox-theme-dark .btn-secondary {
+  background-color: var(--ox-surface);
+  color: var(--ox-text-primary);
+  border: var(--ox-border-hairline);
+}
+
+.ox-theme-dark .btn-secondary:hover {
+  background-color: var(--ox-surface-hover);
+  border: var(--ox-border-hairline-hover);
+  color: var(--ox-text-primary);
+  transform: none;
+}
+
+.ox-theme-dark .modal-container {
+  background-color: var(--ox-surface);
+  border: var(--ox-border-hairline-hover);
+  border-radius: var(--ox-radius-card-lg);
+  color: var(--ox-text-primary);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+.ox-theme-dark .modal-container:hover {
+  background-color: var(--ox-surface);
+  transform: none;
+}
+
+.ox-theme-dark .modal-header h3,
+.ox-theme-dark .gradient-text {
+  background: none;
+  -webkit-text-fill-color: var(--ox-text-primary);
+  color: var(--ox-text-primary);
+  font-family: var(--ox-font-sans);
+}
+
+.ox-theme-dark .modal-header p,
+.ox-theme-dark .modal-form label,
+.ox-theme-dark .modal-success-state p {
+  color: var(--ox-text-secondary);
+}
+
+.ox-theme-dark .modal-close {
+  color: var(--ox-text-secondary);
+}
+
+.ox-theme-dark .modal-close:hover {
+  color: var(--ox-text-primary);
+}
+
+.ox-theme-dark .modal-form input,
+.ox-theme-dark .modal-form select,
+.ox-theme-dark .modal-form textarea {
+  background-color: var(--ox-canvas);
+  color: var(--ox-text-primary);
+  border: var(--ox-border-hairline);
+  border-radius: var(--ox-radius-control);
+}
+
+.ox-theme-dark .modal-form input:focus,
+.ox-theme-dark .modal-form select:focus,
+.ox-theme-dark .modal-form textarea:focus {
+  border-color: var(--ox-accent);
+  box-shadow: 0 0 0 2px var(--ox-accent-tint);
+}
+
+.ox-theme-dark .social-btn {
+  background-color: var(--ox-canvas);
+  border: var(--ox-border-hairline);
+  color: var(--ox-text-primary);
+}
+
+.ox-theme-dark .social-btn:hover {
+  background-color: var(--ox-surface-hover);
+  border: var(--ox-border-hairline-hover);
+}
+
+.ox-theme-dark .auth-tabs {
+  background-color: var(--ox-canvas);
+  border: var(--ox-border-hairline);
+}
+
+.ox-theme-dark .auth-tab-btn {
+  color: var(--ox-text-muted);
+}
+
+.ox-theme-dark .auth-tab-btn.active {
+  background-color: var(--ox-surface-hover);
+  color: var(--ox-text-primary);
+}
+
+.ox-theme-dark .back-to-top {
+  background-color: var(--ox-surface);
+  color: var(--ox-text-primary);
+  border: var(--ox-border-hairline);
+}
+
+.ox-theme-dark .back-to-top:hover {
+  background-color: var(--ox-surface-hover);
+  border: var(--ox-border-hairline-hover);
+}
+
+/* Unified Reduced-Motion Override (fixes styles.css 0.35s .btn transitions) */
+@media (prefers-reduced-motion: reduce) {
+  .ox-theme-dark *,
+  .ox-theme-dark *::before,
+  .ox-theme-dark *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .ox-theme-dark .ox-skeleton-reveal[data-state='revealing'] .ox-skeleton-reveal__content,
+  .ox-theme-dark .ox-skeleton-reveal[data-state='revealing'] .ox-skeleton-reveal__layer {
+    animation-duration: 220ms !important;
+  }
+
+  .ox-theme-dark .ox-gliding-nav__indicator {
+    transition: opacity 150ms ease !important;
+  }
+}

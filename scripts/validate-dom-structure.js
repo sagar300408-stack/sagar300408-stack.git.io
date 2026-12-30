@@ -58,7 +58,8 @@ function validate() {
       issues.push(`Duplicate IDs found: ${duplicateIds.map(id => `"${id}" (${idCount[id]}x)`).join(', ')}`);
     }
 
-    // 2. Verify existence of standard modals system IDs
+    // 2. Verify existence of standard modals system IDs & navigation architecture
+    const usesGlidingNav = content.includes('<ox-gliding-nav-tabs');
     const requiredIds = [
       'modal-wrapper',
       'modal-backdrop',
@@ -67,14 +68,17 @@ function validate() {
       'project-interest-modal',
       'auth-modal',
       'project-request-modal',
-      'navbar',
-      'nav-links',
+      ...(usesGlidingNav ? [] : ['navbar', 'nav-links']),
       'nav-sign-in-btn',
       'nav-profile-dropdown',
       'nav-profile-trigger',
       'dropdown-start-project',
       'dropdown-sign-out'
     ];
+
+    if (usesGlidingNav && !content.includes('ox-gliding-nav-tabs.js')) {
+      issues.push('Uses <ox-gliding-nav-tabs> without loading ox-gliding-nav-tabs.js');
+    }
 
     requiredIds.forEach(id => {
       if (!idCount[id]) {
